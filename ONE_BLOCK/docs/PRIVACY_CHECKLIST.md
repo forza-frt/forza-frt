@@ -14,7 +14,7 @@
 - [ ] Google Play → Data safety: данные не собираются и не передаются (если вы не добавили аналитику или сервер).
 - [ ] Play → Ads: «нет рекламы».
 - [ ] App Store → App Privacy: Data Not Collected.
-- [ ] Разрешений в манифесте нет (отладочная сборка сама добавляет `INTERNET`). Проверка: `aapt dump permissions app.apk`.
+- [ ] В манифесте только `VIBRATE` (отладочная сборка сама добавляет `INTERNET`). Проверка: `aapt dump permissions app.apk`.
 
 ## Вариант Б: сборка с AdMob
 

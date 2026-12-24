@@ -109,6 +109,8 @@ adb shell am start -a android.intent.action.VIEW -d "'oneblock://daily?d=2026-12
 
 В игре вызывайте `DeepLinkService.get_launch_url()` при старте и при `NOTIFICATION_APPLICATION_RESUMED`, затем `clear_launch_url()`. Многие мессенджеры не делают `oneblock://` нажимаемым, а без установленной игры ссылка не откроется. Для этого нужны App Links с вашим доменом — **не сделано**.
 
+После регистрации схемы включите в `project.godot` параметр `one_block/deep_links_registered=true`: только тогда игра добавляет ссылку в текст «Поделиться».
+
 ## 5. «Поделиться»
 
 Работает через системное меню и `FileProvider` шаблона, без плагина и разрешений. Проверьте на устройстве: картинка с текстом в WhatsApp, Telegram, Instagram, «Сохранить в Google Фото». Некоторые приложения берут только картинку и отбрасывают текст — это их поведение.
