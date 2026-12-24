@@ -1,0 +1,21 @@
+{
+  "level_id": 21,
+  "world": "ice",
+  "name": "First Slide",
+  "tip": "Ice is slippery! Blocks glide until something stops them.",
+  "width": 8,
+  "height": 5,
+  "player": [1,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[7,1],[0,2],[7,2],[0,3],[7,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4]],
+  "blocks": [
+    {"position": [3,2], "color": "blue"}
+  ],
+  "targets": [
+    {"position": [6,2], "color": "blue"}
+  ],
+  "ice": [[4,2],[5,2]],
+  "mechanics": ["ice"],
+  "par_moves": 3,
+  "stars": {"three": 4, "two": 7},
+  "solution": "RDR"
+}

@@ -1,0 +1,25 @@
+{
+  "level_id": 26,
+  "world": "daily",
+  "name": "Mirror",
+  "width": 9,
+  "height": 6,
+  "player": [7,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[0,1],[4,1],[8,1],[0,2],[4,2],[8,2],[0,3],[2,3],[4,3],[6,3],[8,3],[0,4],[8,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5]],
+  "blocks": [
+    {"position": [2,2], "color": "blue"},
+    {"position": [3,3], "color": "green"}
+  ],
+  "targets": [
+    {"position": [1,1], "color": "blue"},
+    {"position": [7,1], "color": "green"}
+  ],
+  "portals": [
+    {"a": [3,1], "b": [5,1]},
+    {"a": [4,4], "b": [6,4]}
+  ],
+  "mechanics": ["portal"],
+  "par_moves": 16,
+  "stars": {"three": 17, "two": 25},
+  "solution": "LLUULURRLDDDLLUU"
+}

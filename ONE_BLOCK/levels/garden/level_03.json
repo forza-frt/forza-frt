@@ -1,0 +1,20 @@
+{
+  "level_id": 3,
+  "world": "garden",
+  "name": "Corner Trip",
+  "tip": "Made a mistake? Undo is free, as often as you like.",
+  "width": 7,
+  "height": 6,
+  "player": [2,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[6,1],[0,2],[6,2],[0,3],[6,3],[0,4],[6,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5]],
+  "blocks": [
+    {"position": [2,2], "color": "blue"}
+  ],
+  "targets": [
+    {"position": [4,4], "color": "blue"}
+  ],
+  "mechanics": [],
+  "par_moves": 6,
+  "stars": {"three": 7, "two": 10},
+  "solution": "DDLDRR"
+}

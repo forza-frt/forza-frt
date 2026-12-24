@@ -1,0 +1,24 @@
+{
+  "level_id": 34,
+  "world": "daily",
+  "name": "Winter Garden",
+  "width": 8,
+  "height": 7,
+  "player": [6,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[7,1],[0,2],[2,2],[7,2],[0,3],[7,3],[0,4],[5,4],[7,4],[0,5],[7,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6]],
+  "blocks": [
+    {"position": [5,3], "color": "blue"},
+    {"position": [5,2], "color": "green"},
+    {"position": [2,4], "color": "yellow"}
+  ],
+  "targets": [
+    {"position": [6,1], "color": "blue"},
+    {"position": [6,3], "color": "green"},
+    {"position": [1,5], "color": "yellow"}
+  ],
+  "ice": [[3,1],[4,1],[3,2],[4,2],[3,3],[4,3],[3,4],[4,4],[3,5]],
+  "mechanics": ["ice"],
+  "par_moves": 27,
+  "stars": {"three": 29, "two": 43},
+  "solution": "ULLURDULLDDRDRUDLLUURRULURR"
+}

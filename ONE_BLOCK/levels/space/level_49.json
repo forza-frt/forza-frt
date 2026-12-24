@@ -1,0 +1,32 @@
+{
+  "level_id": 49,
+  "world": "space",
+  "name": "Twin Portals",
+  "tip": "Two portal pairs. Matching colors belong together.",
+  "width": 8,
+  "height": 8,
+  "player": [2,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[3,1],[7,1],[0,2],[3,2],[7,2],[0,3],[3,3],[7,3],[0,4],[3,4],[4,4],[6,4],[7,4],[0,5],[7,5],[0,6],[7,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]],
+  "blocks": [
+    {"position": [4,5], "color": "blue"},
+    {"position": [1,3], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,3], "color": "blue"},
+    {"position": [1,6], "color": "green"}
+  ],
+  "portals": [
+    {"a": [1,1], "b": [5,5]},
+    {"a": [6,1], "b": [1,5]}
+  ],
+  "switches": [
+    {"position": [3,5], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [5,4], "group": 2}
+  ],
+  "mechanics": ["door", "portal", "switch"],
+  "par_moves": 22,
+  "stars": {"three": 24, "two": 35},
+  "solution": "LLLLULUUDDDDLDDDRDLLLL"
+}

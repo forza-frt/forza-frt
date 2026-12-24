@@ -1,0 +1,26 @@
+{
+  "level_id": 45,
+  "world": "space",
+  "name": "One Way In",
+  "tip": "A round button stays pressed for good.",
+  "width": 8,
+  "height": 6,
+  "player": [3,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[2,3],[4,3],[7,3],[0,4],[4,4],[5,4],[6,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5]],
+  "blocks": [
+    {"position": [3,3], "color": "blue"}
+  ],
+  "targets": [
+    {"position": [6,2], "color": "blue"}
+  ],
+  "switches": [
+    {"position": [3,1], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [4,2], "group": 2}
+  ],
+  "mechanics": ["door", "switch"],
+  "par_moves": 14,
+  "stars": {"three": 15, "two": 22},
+  "solution": "UDLLUUURRLDRRR"
+}

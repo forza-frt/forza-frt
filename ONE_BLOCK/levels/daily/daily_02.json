@@ -1,0 +1,21 @@
+{
+  "level_id": 2,
+  "world": "daily",
+  "name": "Teacup",
+  "width": 8,
+  "height": 6,
+  "player": [1,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[7,1],[0,2],[2,2],[3,2],[5,2],[7,2],[0,3],[2,3],[7,3],[0,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [2,1], "color": "blue"},
+    {"position": [4,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [3,1], "color": "blue"},
+    {"position": [5,3], "color": "green"}
+  ],
+  "mechanics": [],
+  "par_moves": 23,
+  "stars": {"three": 25, "two": 36},
+  "solution": "RRRDULLLDDDRRURDRRUUULL"
+}

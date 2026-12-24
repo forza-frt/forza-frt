@@ -1,0 +1,24 @@
+{
+  "level_id": 4,
+  "world": "daily",
+  "name": "Post Office",
+  "width": 8,
+  "height": 7,
+  "player": [1,5],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[3,1],[7,1],[0,2],[3,2],[7,2],[0,3],[3,3],[7,3],[0,4],[3,4],[7,4],[0,5],[3,5],[4,5],[5,5],[6,5],[7,5],[0,6],[1,6],[2,6],[3,6]],
+  "blocks": [
+    {"position": [1,4], "color": "blue"},
+    {"position": [5,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [2,2], "color": "blue"},
+    {"position": [5,3], "color": "green"}
+  ],
+  "portals": [
+    {"a": [6,1], "b": [1,3]}
+  ],
+  "mechanics": ["portal"],
+  "par_moves": 17,
+  "stars": {"three": 18, "two": 27},
+  "solution": "URULDDLLUURDURDRU"
+}

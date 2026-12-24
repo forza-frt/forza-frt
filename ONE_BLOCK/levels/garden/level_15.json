@@ -1,0 +1,23 @@
+{
+  "level_id": 15,
+  "world": "garden",
+  "name": "Garden Path",
+  "width": 8,
+  "height": 7,
+  "player": [4,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[1,3],[3,3],[6,3],[7,3],[0,4],[7,4],[0,5],[7,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6]],
+  "blocks": [
+    {"position": [2,3], "color": "blue"},
+    {"position": [4,3], "color": "green"},
+    {"position": [3,4], "color": "yellow"}
+  ],
+  "targets": [
+    {"position": [2,2], "color": "blue"},
+    {"position": [5,3], "color": "green"},
+    {"position": [5,4], "color": "yellow"}
+  ],
+  "mechanics": [],
+  "par_moves": 28,
+  "stars": {"three": 30, "two": 44},
+  "solution": "LRRUULDRDDLLURDRUDLLLLURUDRR"
+}

@@ -1,0 +1,30 @@
+{
+  "level_id": 48,
+  "world": "space",
+  "name": "Moon Base",
+  "width": 7,
+  "height": 8,
+  "player": [1,6],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[6,1],[0,2],[1,2],[2,2],[4,2],[5,2],[6,2],[0,3],[6,3],[0,4],[2,4],[6,4],[0,5],[6,5],[0,6],[3,6],[4,6],[6,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+  "blocks": [
+    {"position": [3,2], "color": "blue"},
+    {"position": [4,4], "color": "green"}
+  ],
+  "targets": [
+    {"position": [1,1], "color": "blue"},
+    {"position": [5,6], "color": "green"}
+  ],
+  "portals": [
+    {"a": [5,1], "b": [1,5]}
+  ],
+  "switches": [
+    {"position": [4,3], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [4,5], "group": 2}
+  ],
+  "mechanics": ["door", "portal", "switch"],
+  "par_moves": 18,
+  "stars": {"three": 19, "two": 28},
+  "solution": "ULLDDDRURDDLLLLLLL"
+}

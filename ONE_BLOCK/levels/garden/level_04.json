@@ -1,0 +1,20 @@
+{
+  "level_id": 4,
+  "world": "garden",
+  "name": "Hedge Row",
+  "tip": "Blocks stuck in a corner can't get out again. Undo helps!",
+  "width": 7,
+  "height": 7,
+  "player": [4,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[6,1],[0,2],[2,2],[3,2],[6,2],[0,3],[6,3],[0,4],[6,4],[0,5],[6,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6]],
+  "blocks": [
+    {"position": [4,4], "color": "blue"}
+  ],
+  "targets": [
+    {"position": [3,3], "color": "blue"}
+  ],
+  "mechanics": [],
+  "par_moves": 8,
+  "stars": {"three": 9, "two": 12},
+  "solution": "RDDDLDLU"
+}

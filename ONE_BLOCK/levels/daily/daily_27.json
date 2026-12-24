@@ -1,0 +1,24 @@
+{
+  "level_id": 27,
+  "world": "daily",
+  "name": "Sleigh",
+  "width": 7,
+  "height": 7,
+  "player": [1,5],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[6,1],[0,2],[3,2],[6,2],[0,3],[6,3],[0,4],[3,4],[6,4],[0,5],[6,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6]],
+  "blocks": [
+    {"position": [4,3], "color": "blue"},
+    {"position": [2,3], "color": "green"},
+    {"position": [2,5], "color": "yellow"}
+  ],
+  "targets": [
+    {"position": [1,1], "color": "blue"},
+    {"position": [5,2], "color": "green"},
+    {"position": [5,5], "color": "yellow"}
+  ],
+  "ice": [[3,1],[2,2],[4,2],[3,3],[2,4],[4,4],[3,5]],
+  "mechanics": ["ice"],
+  "par_moves": 29,
+  "stars": {"three": 31, "two": 46},
+  "solution": "RULURURDDULDRRLDRRURULLLDLUUU"
+}

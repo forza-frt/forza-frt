@@ -1,0 +1,29 @@
+{
+  "level_id": 53,
+  "world": "space",
+  "name": "Double Lock",
+  "tip": "This door needs both plates at once.",
+  "width": 8,
+  "height": 6,
+  "player": [3,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[4,3],[7,3],[0,4],[4,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [3,2], "color": "blue"},
+    {"position": [2,3], "color": "stone"},
+    {"position": [2,4], "color": "stone"}
+  ],
+  "targets": [
+    {"position": [6,2], "color": "blue"}
+  ],
+  "switches": [
+    {"position": [1,1], "group": 0, "type": "hold"},
+    {"position": [1,4], "group": 0, "type": "hold"}
+  ],
+  "doors": [
+    {"position": [4,2], "group": 0}
+  ],
+  "mechanics": ["door", "switch"],
+  "par_moves": 20,
+  "stars": {"three": 22, "two": 32},
+  "solution": "LULUURRDLDDRULLURRRR"
+}

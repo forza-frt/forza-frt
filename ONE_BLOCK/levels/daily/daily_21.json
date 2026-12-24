@@ -1,0 +1,28 @@
+{
+  "level_id": 21,
+  "world": "daily",
+  "name": "Two Keys",
+  "width": 8,
+  "height": 7,
+  "player": [3,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[2,3],[4,3],[7,3],[0,4],[4,4],[7,4],[0,5],[4,5],[5,5],[6,5],[7,5],[0,6],[1,6],[2,6],[3,6],[4,6]],
+  "blocks": [
+    {"position": [2,2], "color": "blue"},
+    {"position": [5,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,3], "color": "blue"},
+    {"position": [6,4], "color": "green"}
+  ],
+  "switches": [
+    {"position": [1,1], "group": 2, "type": "latch"},
+    {"position": [3,5], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [4,2], "group": 2}
+  ],
+  "mechanics": ["door", "switch"],
+  "par_moves": 31,
+  "stars": {"three": 34, "two": 49},
+  "solution": "DUUUULLRRDRRURDDULLLULLDRRRRURD"
+}

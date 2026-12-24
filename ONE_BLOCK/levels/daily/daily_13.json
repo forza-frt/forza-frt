@@ -1,0 +1,21 @@
+{
+  "level_id": 13,
+  "world": "daily",
+  "name": "Checkers",
+  "width": 8,
+  "height": 6,
+  "player": [5,4],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[7,1],[0,2],[3,2],[5,2],[7,2],[0,3],[2,3],[4,3],[7,3],[0,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [5,1], "color": "blue"},
+    {"position": [2,4], "color": "green"}
+  ],
+  "targets": [
+    {"position": [1,1], "color": "blue"},
+    {"position": [6,4], "color": "green"}
+  ],
+  "mechanics": [],
+  "par_moves": 16,
+  "stars": {"three": 17, "two": 25},
+  "solution": "URUULLLLDLDDRRRR"
+}

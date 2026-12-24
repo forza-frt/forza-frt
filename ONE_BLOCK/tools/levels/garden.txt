@@ -1,0 +1,163 @@
+// WORLD 1 - GARDEN. Lowercase = target, uppercase = block, @ = player, # = hedge, . = grass
+== First Steps
+tip: Swipe to move. Push the block onto its matching tile.
+#######
+#.....#
+#@.B.b#
+#.....#
+#######
+== Turn Around
+tip: You can only push, never pull. Walk around the block.
+#######
+#@....#
+#..B..#
+#.....#
+#..b..#
+#######
+== Corner Trip
+tip: Made a mistake? Undo is free, as often as you like.
+#######
+#.@...#
+#.B...#
+#.....#
+#...b.#
+#######
+== Hedge Row lo=8 hi=11
+tip: Blocks stuck in a corner can't get out again. Undo helps!
+#######
+#.....#
+#.##..#
+#..b..#
+#.....#
+#.....#
+#######
+== Two Friends lo=8 hi=13
+tip: Every block belongs on the tile of its own color.
+ #####
+##...#
+#..b.#
+#.g..#
+#...##
+#####
+== Little Gate lo=10 hi=14
+########
+#...#..#
+#....b.#
+#...#..#
+#...#g.#
+#......#
+########
+== Flower Bed lo=12 hi=17
+#######
+#.....#
+#.b#g.#
+#.....#
+#..#..#
+#######
+== Side by Side lo=14 hi=18
+#######
+#..#..#
+#.....#
+#.bg..#
+##...##
+ #####
+== Stepping Stones lo=15 hi=20
+#######
+#..b..#
+#.#.#.#
+#..g..#
+#.#.#.#
+#.....#
+#######
+== Three Pots lo=15 hi=20
+tip: Three blocks now. Plan which one goes first.
+#######
+#.....#
+#.bgy.#
+#.....#
+##...##
+ #####
+== Hidden Corner lo=18 hi=23
+######
+#b...##
+##.#..#
+ #....#
+ #.#g.#
+ #...##
+ #####
+== Orchard lo=17 hi=23
+#######
+#.....#
+#.#b#.#
+#.g.y.#
+#.....#
+##...##
+ #####
+== Same Same lo=18 hi=24
+tip: Two of a kind: either block fits either tile.
+#######
+#..#..#
+#.....#
+##b.b##
+#..g..#
+#.....#
+#######
+== The Bench lo=22 hi=27
+  #####
+###...#
+#.....#
+#.#b#.#
+#..g..#
+#..y###
+#####
+== Garden Path lo=22 hi=28
+########
+#...#..#
+#.b....#
+##.#.g##
+#....y.#
+#......#
+########
+== Picket Fence lo=24 hi=30
+#######
+#g.b.y#
+#.....#
+#.#.#.#
+#.....#
+##...##
+ #####
+== Greenhouse lo=24 hi=31
+ ######
+##..b.#
+#.....#
+#.##..#
+#..g.##
+#..y.#
+##...#
+ #####
+== Four Seasons lo=28 hi=34
+#######
+#b...g#
+#.....#
+#..#..#
+#.....#
+#y...r#
+#######
+== Maze Hedge lo=30 hi=37
+########
+#..#...#
+#.b....#
+#..##..#
+#..g...#
+##..#y.#
+ #....##
+ ######
+== Garden Party lo=33 hi=40
+ ######
+ #....##
+##.b...#
+#..#g#.#
+#.y..r.#
+##.#...#
+ #...###
+ #####

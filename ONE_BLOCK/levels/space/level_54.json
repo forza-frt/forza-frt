@@ -1,0 +1,26 @@
+{
+  "level_id": 54,
+  "world": "space",
+  "name": "Ice Moon",
+  "tip": "Ice in space! Everything you learned comes together.",
+  "width": 8,
+  "height": 6,
+  "player": [1,2],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[4,3],[7,3],[0,4],[4,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [6,3], "color": "blue"},
+    {"position": [2,4], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,1], "color": "blue"},
+    {"position": [5,4], "color": "green"}
+  ],
+  "ice": [[2,1],[3,1],[2,2],[3,2],[4,2],[2,3],[3,3]],
+  "portals": [
+    {"a": [5,2], "b": [3,4]}
+  ],
+  "mechanics": ["ice", "portal"],
+  "par_moves": 20,
+  "stars": {"three": 22, "two": 32},
+  "solution": "URDDDRUULUDLDDRURDDD"
+}

@@ -1,0 +1,28 @@
+{
+  "level_id": 17,
+  "world": "daily",
+  "name": "Harbor",
+  "width": 8,
+  "height": 8,
+  "player": [1,1],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[7,1],[0,2],[7,2],[0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[7,3],[0,4],[7,4],[0,5],[2,5],[7,5],[0,6],[7,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]],
+  "blocks": [
+    {"position": [4,5], "color": "blue"},
+    {"position": [2,2], "color": "green"},
+    {"position": [2,1], "color": "stone"}
+  ],
+  "targets": [
+    {"position": [5,5], "color": "blue"},
+    {"position": [4,6], "color": "green"}
+  ],
+  "switches": [
+    {"position": [3,1], "group": 0, "type": "hold"}
+  ],
+  "doors": [
+    {"position": [3,3], "group": 0}
+  ],
+  "mechanics": ["door", "switch"],
+  "par_moves": 19,
+  "stars": {"three": 20, "two": 30},
+  "solution": "RLDRURDDDDULLDDRRUR"
+}

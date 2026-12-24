@@ -1,0 +1,30 @@
+{
+  "level_id": 51,
+  "world": "space",
+  "name": "Relay",
+  "width": 8,
+  "height": 6,
+  "player": [3,3],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[4,2],[7,2],[0,3],[2,3],[7,3],[0,4],[4,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [5,3], "color": "blue"},
+    {"position": [2,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,1], "color": "blue"},
+    {"position": [6,4], "color": "green"}
+  ],
+  "portals": [
+    {"a": [3,1], "b": [5,4]}
+  ],
+  "switches": [
+    {"position": [3,4], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [4,3], "group": 2}
+  ],
+  "mechanics": ["door", "portal", "switch"],
+  "par_moves": 22,
+  "stars": {"three": 24, "two": 35},
+  "solution": "DURRDLLDRURRUUDLLLULUR"
+}

@@ -1,0 +1,24 @@
+[config]
+
+name="OneBlockShare"
+binary="oneblock_share.xcframework"
+
+initialization="register_oneblock_share"
+deinitialization="unregister_oneblock_share"
+
+[dependencies]
+
+linked=[]
+embedded=[]
+system=["UIKit.framework"]
+
+capabilities=[]
+
+files=[]
+
+linker_flags=[]
+
+[plist]
+
+NSPhotoLibraryAddUsageDescription:string="ONE BLOCK saves the result picture to your photos when you choose Save Image."
+CFBundleURLTypes:raw="<array><dict><key>CFBundleTypeRole</key><string>Editor</string><key>CFBundleURLName</key><string>com.oneblock.game</string><key>CFBundleURLSchemes</key><array><string>oneblock</string></array></dict></array>"

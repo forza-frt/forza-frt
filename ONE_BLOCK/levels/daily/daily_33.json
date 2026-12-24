@@ -1,0 +1,25 @@
+{
+  "level_id": 33,
+  "world": "daily",
+  "name": "Transit",
+  "width": 8,
+  "height": 7,
+  "player": [2,3],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[4,2],[7,2],[0,3],[3,3],[4,3],[5,3],[7,3],[0,4],[3,4],[7,4],[0,5],[3,5],[7,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6]],
+  "blocks": [
+    {"position": [2,4], "color": "blue"},
+    {"position": [2,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [1,1], "color": "blue"},
+    {"position": [6,5], "color": "green"}
+  ],
+  "portals": [
+    {"a": [3,1], "b": [4,4]},
+    {"a": [5,2], "b": [1,4]}
+  ],
+  "mechanics": ["portal"],
+  "par_moves": 27,
+  "stars": {"three": 29, "two": 43},
+  "solution": "UDLDUDDRUULUURRRLDLDLUDDRDD"
+}

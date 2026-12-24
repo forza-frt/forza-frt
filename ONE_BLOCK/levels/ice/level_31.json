@@ -1,0 +1,22 @@
+{
+  "level_id": 31,
+  "world": "ice",
+  "name": "Glacier Gap",
+  "width": 8,
+  "height": 7,
+  "player": [5,5],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[3,1],[7,1],[0,2],[7,2],[0,3],[7,3],[0,4],[7,4],[0,5],[4,5],[7,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6]],
+  "blocks": [
+    {"position": [5,4], "color": "blue"},
+    {"position": [5,3], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,2], "color": "blue"},
+    {"position": [1,4], "color": "green"}
+  ],
+  "ice": [[3,2],[4,2],[5,2],[3,3],[4,3],[2,4],[3,4],[4,4]],
+  "mechanics": ["ice"],
+  "par_moves": 18,
+  "stars": {"three": 19, "two": 28},
+  "solution": "RUULULDRDRUULLLULD"
+}

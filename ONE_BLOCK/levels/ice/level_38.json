@@ -1,0 +1,24 @@
+{
+  "level_id": 38,
+  "world": "ice",
+  "name": "Snow Globe",
+  "width": 8,
+  "height": 7,
+  "player": [6,2],
+  "walls": [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[6,1],[7,1],[0,2],[7,2],[0,3],[3,3],[4,3],[7,3],[0,4],[7,4],[0,5],[1,5],[6,5],[7,5],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6]],
+  "blocks": [
+    {"position": [2,2], "color": "blue"},
+    {"position": [5,2], "color": "green"},
+    {"position": [5,3], "color": "yellow"}
+  ],
+  "targets": [
+    {"position": [1,2], "color": "blue"},
+    {"position": [1,4], "color": "yellow"},
+    {"position": [6,4], "color": "green"}
+  ],
+  "ice": [[3,1],[4,1],[3,2],[4,2],[3,4],[4,4],[3,5],[4,5]],
+  "mechanics": ["ice"],
+  "par_moves": 31,
+  "stars": {"three": 34, "two": 49},
+  "solution": "LDUULDRURDRDDLLLUDRRUULDULLDDRR"
+}

@@ -1,0 +1,27 @@
+{
+  "level_id": 12,
+  "world": "daily",
+  "name": "Vault",
+  "width": 8,
+  "height": 6,
+  "player": [1,2],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,1],[4,1],[7,1],[0,2],[7,2],[0,3],[2,3],[4,3],[7,3],[0,4],[4,4],[7,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5]],
+  "blocks": [
+    {"position": [5,2], "color": "blue"},
+    {"position": [2,2], "color": "green"}
+  ],
+  "targets": [
+    {"position": [6,3], "color": "green"},
+    {"position": [6,4], "color": "blue"}
+  ],
+  "switches": [
+    {"position": [1,1], "group": 2, "type": "latch"}
+  ],
+  "doors": [
+    {"position": [4,2], "group": 2}
+  ],
+  "mechanics": ["door", "switch"],
+  "par_moves": 25,
+  "stars": {"three": 27, "two": 40},
+  "solution": "URRDRRURDDULLLULLDRRRRURD"
+}

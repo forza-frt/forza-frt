@@ -1,0 +1,23 @@
+{
+  "level_id": 17,
+  "world": "garden",
+  "name": "Greenhouse",
+  "width": 7,
+  "height": 8,
+  "player": [4,6],
+  "walls": [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[6,1],[0,2],[6,2],[0,3],[2,3],[3,3],[6,3],[0,4],[5,4],[6,4],[0,5],[5,5],[0,6],[1,6],[5,6],[1,7],[2,7],[3,7],[4,7],[5,7]],
+  "blocks": [
+    {"position": [3,2], "color": "blue"},
+    {"position": [2,4], "color": "green"},
+    {"position": [2,5], "color": "yellow"}
+  ],
+  "targets": [
+    {"position": [4,1], "color": "blue"},
+    {"position": [3,4], "color": "green"},
+    {"position": [3,5], "color": "yellow"}
+  ],
+  "mechanics": [],
+  "par_moves": 24,
+  "stars": {"three": 26, "two": 38},
+  "solution": "UUUUULLDRLLDDRLDRDRRUUUU"
+}

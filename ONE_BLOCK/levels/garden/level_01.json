@@ -1,0 +1,20 @@
+{
+  "level_id": 1,
+  "world": "garden",
+  "name": "First Steps",
+  "tip": "Swipe to move. Push the block onto its matching tile.",
+  "width": 7,
+  "height": 5,
+  "player": [1,2],
+  "walls": [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[6,1],[0,2],[6,2],[0,3],[6,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4]],
+  "blocks": [
+    {"position": [3,2], "color": "blue"}
+  ],
+  "targets": [
+    {"position": [5,2], "color": "blue"}
+  ],
+  "mechanics": [],
+  "par_moves": 3,
+  "stars": {"three": 4, "two": 7},
+  "solution": "RRR"
+}

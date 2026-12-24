@@ -1,0 +1,166 @@
+// WORLD 3 - SPACE. 1/2 portal pairs, q/w hold plates -> Q/W doors, k/m latch buttons -> K/M doors
+== Wormhole
+tip: Portals connect. Step in here, step out there!
+#########
+#...#...#
+#@B1#1.b#
+#...#...#
+#########
+== Two Rooms lo=7 hi=13
+tip: Blocks travel through portals as well.
+#########
+#...#...#
+#...#...#
+#.1.#.1.#
+#...#..b#
+#...#...#
+#########
+== Pressure lo=8 hi=14 stones=1
+tip: The plate holds the door open while something rests on it.
+########
+#...#..#
+#.q.Q.b#
+#...#..#
+#...#..#
+########
+== Weightless lo=13 hi=18 stones=1
+tip: Grey moon rocks need no tile, but they are heavy enough for plates.
+########
+#..#...#
+#..Q...#
+#..#.b.#
+#q.#####
+#...#
+#...#
+#####
+== One Way In lo=12 hi=18
+tip: A round button stays pressed for good.
+########
+#..k#..#
+#...K.b#
+#.#.#..#
+#...####
+#####
+== Orbit lo=14 hi=20
+########
+#..1#b.#
+#.#.#..#
+#...#1.#
+#g..#..#
+########
+== Airlock lo=15 hi=22 stones=1
+########
+#..q#..#
+#...Q..#
+#...#.g#
+#...#.b#
+########
+== Moon Base lo=16 hi=22
+#######
+#b...1#
+###.###
+#...k.#
+#.#...#
+#1..K.#
+#..##g#
+#######
+== Twin Portals lo=16 hi=24
+tip: Two portal pairs. Matching colors belong together.
+########
+#1.#..2#
+#..#...#
+#..#..b#
+#..##K##
+#2.k.1.#
+#g.....#
+########
+== Counterweight lo=18 hi=25 stones=1
+########
+#b.#...#
+#..Q.q.#
+#..#...#
+####.#.#
+   #..g#
+   #####
+== Relay lo=18 hi=26
+########
+#..1#.b#
+#...#..#
+#.#.K..#
+#..k#1g#
+########
+== Satellite lo=20 hi=28
+ #######
+##..#..#
+#.1.#g.#
+#...#1.#
+#...K..#
+#k..#.b#
+########
+== Double Lock lo=20 hi=30 stones=2
+tip: This door needs both plates at once.
+########
+#q..#..#
+#...Q.b#
+#...#..#
+#q..#..#
+########
+== Ice Moon lo=20 hi=28
+tip: Ice in space! Everything you learned comes together.
+########
+#.~~#.b#
+#.~~~1.#
+#.~~#..#
+#..1#g.#
+########
+== Dark Side lo=22 hi=30 stones=1
+########
+#..q#1.#
+#...#..#
+#.#.Q.b#
+#1..#g.#
+########
+== Launch Pad lo=22 hi=30
+#######
+#b.1.g#
+#..#..#
+##K####
+#..k..#
+#.#.#.#
+#..1..#
+#######
+== Meteor Belt lo=24 hi=32
+########
+#b~~1..#
+#.~#~..#
+#.~~~K##
+#1.~k.g#
+########
+== Station Keeping lo=25 hi=35 stones=1
+########
+#..q#..#
+#...Q.b#
+#...#..#
+#k..####
+#.1.K..#
+#...#1g#
+########
+== Event Horizon lo=26 hi=36
+########
+#1.b#2.#
+#...#..#
+#..y#..#
+#.######
+#..K.1.#
+#2.#k.g#
+########
+== One Block lo=28 hi=40 stones=1
+tip: The last one. Take your time - you know everything you need.
+########
+#b.~1#.#
+#..~~#q#
+##Q###.#
+#..~~..#
+#.#~~1.#
+#..g...#
+########
