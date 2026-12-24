@@ -27,6 +27,11 @@ func go_back() -> void:
 	GameManager.go("MainMenu")
 
 
+## The app came back to the foreground (possibly on another day).
+func resumed() -> void:
+	pass
+
+
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -57,11 +62,11 @@ func _layout() -> void:
 
 func header(title: String, right: Control = null) -> void:
 	var h := UI.hbox(12)
-	h.add_child(TactileButton.make_icon("back", "Back", go_back, Color.WHITE, 80))
+	h.add_child(TactileButton.make_icon("back", "Back", go_back, Color.WHITE, 96))
 	h.add_child(UI.expand(UI.label(title, 40, AppTheme.INK, 600)))
 	if right == null:
 		right = Control.new()
-	right.custom_minimum_size.x = maxf(right.custom_minimum_size.x, 80)
+	right.custom_minimum_size.x = maxf(right.custom_minimum_size.x, 96)
 	h.add_child(right)
 	column.add_child(h)
 

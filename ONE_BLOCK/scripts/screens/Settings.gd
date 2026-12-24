@@ -18,7 +18,7 @@ func build() -> void:
 		list.add_child(TactileButton.make("Ad privacy choices", AppTheme.WHITE, GameManager.ads.show_privacy_options, "", 84, 28))
 	list.add_child(TactileButton.make("Credits & licences", AppTheme.WHITE, _credits, "", 84, 28))
 	list.add_child(TactileButton.make("Reset progress", AppTheme.WHITE, _confirm_reset, "restart", 84, 28))
-	list.add_child(UI.paragraph("ONE BLOCK %s\nPlays fully offline. Progress is stored only on this device." % ProjectSettings.get_setting("application/config/version"), 23))
+	list.add_child(UI.paragraph("ONE BLOCK %s\nPlays fully offline. No account needed." % ProjectSettings.get_setting("application/config/version"), 23))
 
 
 func _confirm_reset() -> void:

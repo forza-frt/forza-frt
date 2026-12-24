@@ -2,12 +2,15 @@ extends Screen
 ## args: {challenge?: parsed deep link}
 
 var _countdown: Label
+var _today := DailyPuzzleManager.today()
 
 
 func build() -> void:
 	var date: String = DailyPuzzleManager.today()
 	var challenge: Dictionary = args.get("challenge", {})
-	if challenge and DailyPuzzleManager.day_number(challenge.date) <= DailyPuzzleManager.day_number(date): date = challenge.date
+	if challenge:
+		if DailyPuzzleManager.day_number(challenge.date) in range(1, DailyPuzzleManager.day_number(date) + 1): date = challenge.date
+		else: challenge = {}  # not published yet
 	var number := DailyPuzzleManager.day_number(date)
 	var record := DailyPuzzleManager.record(date)
 	var done := not record.is_empty()
@@ -38,7 +41,15 @@ func build() -> void:
 	_tick()
 
 
+func resumed() -> void:
+	_tick()
+
+
 func _tick() -> void:
+	if DailyPuzzleManager.today() != _today:
+		_today = DailyPuzzleManager.today()
+		GameManager.go("DailyPuzzle")
+		return
 	var s := DailyPuzzleManager.seconds_until_next()
 	@warning_ignore("integer_division")
 	_countdown.text = "Next puzzle in %d h %02d min" % [s / 3600, (s / 60) % 60]

@@ -17,6 +17,7 @@ var _blocks: Array[BlockController] = []
 var _targets := {}      # cell -> Sprite2D
 var _switches := {}     # switch index -> Sprite2D
 var _doors := {}        # cell -> [left, right, is_open]
+var _door_tweens := {}  # cell -> Tween
 var _swirls: Array[Sprite2D] = []
 var _hint := Node2D.new()
 var _bounds := Rect2i()
@@ -54,7 +55,7 @@ func _build() -> void:
 	for c in _root.get_children():
 		_root.remove_child(c)
 		if c != _hint: c.queue_free()
-	_blocks.clear(); _targets.clear(); _switches.clear(); _doors.clear(); _swirls.clear()
+	_blocks.clear(); _targets.clear(); _switches.clear(); _doors.clear(); _swirls.clear(); _door_tweens.clear()
 	var g := engine.grid
 	_bounds = Rect2i(g.pos(g.floor_cells[0]), Vector2i.ONE)
 	for w in engine.level.walls: _bounds = _bounds.merge(Rect2i(w, Vector2i.ONE))
@@ -163,6 +164,7 @@ func play(result: MoveResult, done: Callable) -> void:
 	_pim.look(dir)
 	# Snap leftovers from an interrupted glide.
 	_pim.position = _at(g.pos(from.player))
+	for i in _blocks.size(): _blocks[i].position = _at(g.pos(from.blocks[i]))
 	_pim.z_index = 40
 	_tween = create_tween().set_parallel()
 	_pim.hop(dir, STEP_TIME)
@@ -236,6 +238,9 @@ func _refresh_mechanics(with_effects: bool) -> void:
 		var open := engine.is_door_open(state, c)
 		var door: Array = _doors[c]
 		if door[2] == open and with_effects: continue
+		if _door_tweens.has(c): _door_tweens[c].kill()
+		_door_tweens.erase(c)
+		if with_effects and animated: _door_tweens[c] = create_tween().set_parallel()
 		door[2] = open
 		var shift := cell * 0.36 if open else 0.0
 		var base := _at(g.pos(c))
@@ -247,7 +252,7 @@ func _refresh_mechanics(with_effects: bool) -> void:
 			var to := base + Vector2(sign * shift * 0.42, 0)
 			# Doors fold towards their frame so they never cover the neighbours.
 			if with_effects and animated:
-				var t := create_tween().set_parallel()
+				var t: Tween = _door_tweens[c]
 				t.tween_property(s, "position", to, DOOR_TIME)
 				t.tween_property(s, "scale:x", k * squeeze, DOOR_TIME)
 			else:

@@ -24,7 +24,7 @@ func setup(p_args: Dictionary) -> void:
 	super(p_args)
 	level = DailyPuzzleManager.get_puzzle(args.date) if args.kind == "daily" else LevelManager.get_level(args.id)
 	session = PuzzleSession.new(level)
-	var saved: Dictionary = SaveManager.data.session
+	var saved: Dictionary = SaveManager.data.session.get(args.kind, {})
 	if saved.get("key", "") == _key():
 		for c: String in str(saved.path):
 			if session.move(PuzzleEngine.dir_from_char(c)) == null: break
@@ -100,6 +100,8 @@ func build() -> void:
 	column.add_child(UI.hbox(14, [UI.expand(_undo), UI.expand(_hint), UI.expand(restart_button)]))
 	SaveManager.settings_changed.connect(func(_k: String) -> void: _dpad.visible = SaveManager.setting("dpad"))
 	_refresh()
+	# The app may have been closed during the winning move: finish the level now.
+	if session.is_solved(): _complete.call_deferred()
 
 
 func _build_dpad() -> Control:
@@ -145,13 +147,16 @@ func _do_move(dir: int) -> void:
 		AudioManager.play("bump")
 		return
 	_moving = true
+	var was_thinking := hints.is_busy()
 	hints.cancel()
 	path += GridManager.DIR_CHARS[dir]
 	SaveManager.add_stat("moves")
 	if result.block >= 0: SaveManager.add_stat("pushes")
 	_remember()
 	_move_sounds(result)
+	var had_hint := board.has_hint()
 	board.play(result, _on_settled.bind(result))
+	if was_thinking or (had_hint and not board.has_hint()): _show_default_tip()
 	_refresh()
 
 
@@ -207,7 +212,7 @@ func _after_jump() -> void:
 
 
 func _remember() -> void:
-	SaveManager.data.session = {"key": _key(), "path": path} if path else {}
+	SaveManager.data.session[args.kind] = {"key": _key(), "path": path} if path else {}
 
 
 func _refresh() -> void:
@@ -265,7 +270,7 @@ func _on_hint(result: Dictionary) -> void:
 # --- pause / finish -------------------------------------------------------------------
 
 func _pause() -> void:
-	if not get_tree().get_nodes_in_group("popups").is_empty(): return
+	if finished or not get_tree().get_nodes_in_group("popups").is_empty(): return
 	var p := GamePopup.open(self, "Paused")
 	p.button("Resume", AppTheme.YELLOW, func() -> void: pass, "play")
 	p.body.add_child(SettingsToggles.build(["sound", "music", "dpad"]))
@@ -275,9 +280,11 @@ func _pause() -> void:
 
 
 func _complete() -> void:
+	if finished: return
 	finished = true
 	input.enabled = false
-	SaveManager.data.session = {}
+	for popup in get_tree().get_nodes_in_group("popups"): popup.close()
+	SaveManager.data.session.erase(args.kind)
 	var moves := session.state.moves
 	var stars := level.stars_for(moves)
 	var info := {"kind": args.kind, "id": level.id, "date": args.get("date", ""), "title": level.title, "moves": moves,

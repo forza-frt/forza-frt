@@ -48,3 +48,7 @@ Godot сам создаёт `PrivacyInfo.xcprivacy` из полей `privacy/*` 
 - [ ] `privacy/collected_data/*` совпадает с App Privacy.
 - [ ] В Xcode: Product → Archive → Generate Privacy Report, отчёт просмотрен.
 - [ ] `NSPhotoLibraryAddUsageDescription` есть в `Info.plist` (добавляет `OneBlockShare`). Без него «Сохранить изображение» аварийно закрывает игру.
+
+## Резервная копия
+
+В Android включён Auto Backup (`user_data_backup/allow=true`): система может сохранить прогресс в Google-аккаунте игрока, чтобы он пережил смену телефона. Разработчик этих данных не получает. Чтобы прогресс не покидал устройство, выключите параметр в `export_presets.cfg`.

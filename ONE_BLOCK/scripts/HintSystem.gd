@@ -54,12 +54,18 @@ static func analyse(solver: LevelSolver, state: PuzzleState, history: Array[Puzz
 			s = r.state
 			if r.block >= 0: break
 	elif solver.status == LevelSolver.Status.UNSOLVABLE:
-		for i in range(history.size() - 1, -1, -1):
-			solver.solve(history[i], MAX_NODES, MAX_MSEC)
-			if solver.status == LevelSolver.Status.SOLVED:
-				result.undo = history.size() - i
-				break
-			if solver.status != LevelSolver.Status.UNSOLVABLE: break
+		# Once a position is lost, everything after it is lost too: binary search for the
+		# last solvable one. `lost` always indexes a position known to be unsolvable.
+		var good := -1
+		var lost := history.size()
+		while lost - good > 1:
+			@warning_ignore("integer_division")
+			var middle := (good + lost) / 2
+			solver.solve(history[middle], MAX_NODES, MAX_MSEC)
+			if solver.status == LevelSolver.Status.SOLVED: good = middle
+			elif solver.status == LevelSolver.Status.UNSOLVABLE: lost = middle
+			else: return result
+		if good >= 0: result.undo = history.size() - good
 	return result
 
 

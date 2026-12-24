@@ -75,6 +75,7 @@ func hop(dir: Vector2, duration: float) -> void:
 	if _squash: _squash.kill()
 	var stretch := Vector2(1.06, 0.95) if dir.x != 0 else Vector2(0.95, 1.06)
 	_rig.scale = Vector2.ONE
+	_rig.position = Vector2.ZERO
 	_squash = create_tween()
 	_squash.tween_property(_rig, "scale", stretch, duration * 0.4)
 	_squash.tween_property(_rig, "scale", Vector2.ONE, duration * 0.6)

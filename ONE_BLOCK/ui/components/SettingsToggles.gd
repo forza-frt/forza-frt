@@ -6,7 +6,7 @@ const INFO := {"sound": ["Sound effects", "sound"], "music": ["Music", "music"],
 
 
 static func build(keys: Array) -> Control:
-	var v := UI.vbox(8)
+	var v := UI.vbox(0)
 	for key: String in keys: v.add_child(_row(key))
 	return v
 
@@ -21,7 +21,7 @@ static func _row(key: String) -> Control:
 		AudioManager.haptic(10))
 	var text: Label = UI.label(INFO[key][0], 29, AppTheme.INK, 500, HORIZONTAL_ALIGNMENT_LEFT)
 	var row := UI.hbox(16, [UI.image(AppTheme.icon(INFO[key][1]), Vector2(40, 40), AppTheme.INK), UI.expand(text), knob])
-	row.custom_minimum_size.y = 72
+	row.custom_minimum_size.y = 96
 	return row
 
 
@@ -31,7 +31,7 @@ class Toggle extends BaseButton:
 	var _t := 0.0
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(96, 72)
+		custom_minimum_size = Vector2(104, 96)
 		_t = 1.0 if on else 0.0
 		pressed.connect(func() -> void:
 			on = not on
@@ -44,5 +44,5 @@ class Toggle extends BaseButton:
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(26)
 		s.bg_color = Color("CFC4B4").lerp(Color("6FB07A"), _t)
-		draw_style_box(s, Rect2(4, size.y / 2.0 - 25, 88, 50))
-		draw_circle(Vector2(lerpf(29, 67, _t), size.y / 2.0), 20, Color.WHITE, true, -1, true)
+		draw_style_box(s, Rect2(8, size.y / 2.0 - 25, 88, 50))
+		draw_circle(Vector2(lerpf(33, 71, _t), size.y / 2.0), 20, Color.WHITE, true, -1, true)

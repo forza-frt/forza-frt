@@ -33,7 +33,7 @@ func _fill() -> void:
 func _cell(slot: String, item: Dictionary) -> Control:
 	var open := CosmeticsManager.is_unlocked(item)
 	var chosen: bool = item.id == (CosmeticsManager.skin() if slot == "skin" else CosmeticsManager.accessory())
-	var b := TactileButton.make("", AppTheme.YELLOW if chosen else (AppTheme.WHITE if open else AppTheme.LINE), func() -> void:
+	var b := TactileButton.make("", AppTheme.BLUE.lerp(AppTheme.WHITE, 0.35) if chosen else (AppTheme.WHITE if open else AppTheme.LINE), func() -> void:
 		if not open:
 			GameManager.toast(CosmeticsManager.requirement_text(item))
 			return
@@ -50,16 +50,16 @@ func _cell(slot: String, item: Dictionary) -> Control:
 	else: picture = UI.image(load("res://assets/characters/acc_%s.png" % item.id), Vector2(100, 140))
 	if not open: picture.modulate.a = 0.4
 	picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	picture.offset_bottom = -58
+	picture.offset_bottom = -58 if open else -78
 	if slot == "accessory" and item.id != "none":
-		picture.offset_top = 22
-		picture.offset_bottom = 0
+		picture.offset_top = 14
+		picture.offset_bottom = -30
 	b.add_child(picture)
-	var l := UI.label(item.name if open else CosmeticsManager.requirement_text(item), 19 if open else 17, AppTheme.INK if open else AppTheme.MUTED)
+	var l := UI.label(item.name if open else CosmeticsManager.requirement_text(item), 22, AppTheme.INK)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = MOUSE_FILTER_IGNORE
 	l.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	l.offset_top = -64
+	l.offset_top = -70
 	l.offset_bottom = -14
 	l.offset_left = 6
 	l.offset_right = -6

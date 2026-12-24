@@ -33,7 +33,7 @@ static func defaults() -> Dictionary:
 		"cosmetics": {"skin": "midnight", "accessory": "sprout", "seen": ["midnight", "sprout"]},
 		"stats": {"moves": 0, "pushes": 0, "undos": 0, "restarts": 0, "hints": 0, "completions": 0},
 		"hints": {"day": "", "used": 0},
-		"session": {},         # unfinished puzzle: {kind, id, path}
+		"session": {},         # unfinished puzzles: "level" / "daily" -> {key, path}
 		"ads_removed": false,
 	}
 

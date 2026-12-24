@@ -22,6 +22,7 @@ func _ready() -> void:
 	await shot("01_splash")
 	await wait(1.6)
 	if mode == "all": await play_all()
+	elif mode == "regress": await regress()
 	else: await tour()
 	print("e2e: %d checks, %d failed" % [steps, failed])
 	get_tree().quit(1 if failed else 0)
@@ -122,6 +123,111 @@ func play_all() -> void:
 	check(screen_is("WorldSelect"), "after the last level")
 	check(LevelManager.star_count() == 180, "180 stars")
 	check(CosmeticsManager.is_unlocked(CosmeticsManager.ACCESSORIES[7]), "crown earned")
+
+
+func open_level(id: int) -> Screen:
+	GameManager.play_level(id)
+	await wait(0.6)
+	return GameManager.current
+
+
+func block_offset(game: Screen) -> float:
+	var worst := 0.0
+	for i in game.session.state.blocks.size():
+		worst = maxf(worst, game.board._blocks[i].position.distance_to(game.board._at(game.session.engine.grid.pos(game.session.state.blocks[i]))))
+	return worst
+
+
+## Defects found by the independent QA pass; see docs/QA_REPORT.md.
+func regress() -> void:
+	# 1 pause during the celebration
+	var game := await open_level(1)
+	await play("RRR")
+	await tap("Pause", 0.1)
+	check(get_tree().get_nodes_in_group("popups").is_empty(), "no pause popup after solving")
+	await wait(1.2)
+	await tap("Next level", 0.8)
+	check(GameManager.current.level.id == 2, "overlay is usable")
+	# 2 app closed during the winning move
+	SaveManager.data.session["level"] = {"key": "level:2", "path": LevelManager.get_level(2).solution}
+	await open_level(2)
+	await wait(1.4)
+	check(LevelManager.is_completed(2) and find_button(get_tree().root, "Next level") != null, "win is recorded after a restart")
+	# 3 undo, then move while gliding
+	game = await open_level(1)
+	await play("RR")
+	await tap("Undo", 0.0)
+	swipe(3)
+	await wait(0.6)
+	check(block_offset(game) < 1.0, "blocks are drawn where they are")
+	# 10 bump, then move
+	game = await open_level(2)
+	swipe(3)
+	swipe(1)
+	await wait(0.5)
+	check(game.board._pim._rig.position.length() < 0.1, "Pim is centred after a bump")
+	# 4 undo while a door is opening
+	game = await open_level(43)
+	for c: String in game.level.solution:
+		swipe(PuzzleEngine.dir_from_char(c))
+		if not game.board._door_tweens.is_empty(): break
+		await wait(0.16)
+		if not game.board._door_tweens.is_empty(): break
+		await wait(0.15)
+	await tap("Undo", 0.6)
+	var door: Array = game.board._doors.values()[0]
+	check(door[2] == false and absf(door[0].scale.x - game.board.cell / 192.0) < 0.001, "door is drawn closed")
+	# 7 stale hint text
+	game = await open_level(40)
+	game.request_hint()
+	game.request_move(PuzzleEngine.dir_from_char(game.level.solution[0]))
+	await wait(0.3)
+	check(game._tip.text == game.level.tip, "no 'Thinking...' without a search")
+	# 6 long history in a dead position
+	var s := PuzzleSession.new(LevelManager.get_level(18))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	while s.history.size() < 1000: s.move(rng.randi() % 4)
+	var t := Time.get_ticks_msec()
+	var result := HintSystem.analyse(LevelSolver.new(s.engine), s.state, s.history.states())
+	t = Time.get_ticks_msec() - t
+	check(result.undo > 0 and t < 3000, "1000 lost moves analysed in %d ms" % t)
+	for n in result.undo - 1: s.undo()
+	check(HintSystem.analyse(LevelSolver.new(s.engine), s.state, []).status == LevelSolver.Status.UNSOLVABLE, "one undo less is not enough")
+	s.undo()
+	check(HintSystem.analyse(LevelSolver.new(s.engine), s.state, []).status == LevelSolver.Status.SOLVED, "undo count is exact")
+	# 11 keys behind a popup, 12 separate sessions
+	game = await open_level(10)
+	await play(game.level.solution.left(4))
+	await tap("Pause", 0.2)
+	var key := InputEventKey.new()
+	key.keycode = KEY_LEFT
+	key.pressed = true
+	get_viewport().push_input(key, true)
+	check(game.session.state.moves == 4, "keys are ignored behind a popup")
+	GameManager.play_daily("2026-12-24")
+	await wait(0.6)
+	await play(GameManager.current.level.solution.left(1))
+	game = await open_level(10)
+	check(game.session.state.moves == 4, "daily does not erase the unfinished level")
+	# 5 double share
+	var info := {"kind": "level", "id": 1, "moves": 3, "stars": 3, "completed": true, "date": ""}
+	if DisplayServer.get_name() != "headless":
+		GameManager.share_result(info)
+		await GameManager.share_result(info)
+		await wait(0.8)
+		check(OS.low_processor_usage_mode, "power saving survives a double share")
+	# 8 midnight on the daily screen
+	DailyPuzzleManager.now_override = 1798156799
+	GameManager.go("DailyPuzzle")
+	await wait(0.6)
+	DailyPuzzleManager.now_override += 2
+	await wait(1.8)
+	check(GameManager.current._today == "2026-12-25", "daily screen rolls over at midnight UTC")
+	GameManager.go("DailyPuzzle", {"challenge": {"date": "2027-03-01", "moves": 5}})
+	await wait(0.6)
+	await tap("PLAY")
+	check(GameManager.current.args.beat == 0 and GameManager.current.args.date == "2026-12-25", "unpublished challenge is ignored")
 
 
 func tour() -> void:

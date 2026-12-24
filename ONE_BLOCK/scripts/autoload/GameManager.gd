@@ -8,6 +8,7 @@ var billing: BillingService
 var share: ShareService
 var main: Node  ## Main.tscn root; provides show_screen()
 var current: Screen
+var _sharing := false
 var safe_override := Vector4(-1, 0, 0, 0)  ## tests: left, top, right, bottom in viewport units
 
 
@@ -46,7 +47,8 @@ func toast(text: String) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST: back()
-	elif what == NOTIFICATION_APPLICATION_RESUMED: check_launch_link()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		if not check_launch_link() and current: current.resumed()
 
 
 func check_launch_link() -> bool:
@@ -102,7 +104,10 @@ func count_hint() -> void:
 # --- sharing ---------------------------------------------------------------------
 
 func share_result(info: Dictionary) -> void:
+	if _sharing: return
+	_sharing = true
 	var image := await ResultCard.render(self, info)
+	_sharing = false
 	var text := ResultCard.headline(info) + "\nCAN YOU SOLVE IT?"
 	# Links are only added once the oneblock:// scheme is registered in the native builds
 	# (docs/ANDROID_RELEASE_GUIDE.md, docs/IOS_RELEASE_GUIDE.md); a dead link helps nobody.

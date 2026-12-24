@@ -1,5 +1,7 @@
 extends Screen
 
+var _date := DailyPuzzleManager.today()
+
 
 func build() -> void:
 	column.add_theme_constant_override("separation", 20)
@@ -31,6 +33,10 @@ func build() -> void:
 		UI.expand(UI.label("%d of %d stars" % [stars, LevelManager.LEVEL_COUNT * 3], 26, AppTheme.INK, 500, HORIZONTAL_ALIGNMENT_LEFT)),
 		UI.label("%d / %d levels" % [LevelManager.completed_count(), LevelManager.LEVEL_COUNT], 26, AppTheme.MUTED)])
 	column.add_child(UI.panel(UI.vbox(12, [info, UI.progress(stars / float(LevelManager.LEVEL_COUNT * 3), AppTheme.YELLOW)]), AppTheme.WHITE, 22))
+
+
+func resumed() -> void:
+	if DailyPuzzleManager.today() != _date: GameManager.go("MainMenu")
 
 
 func go_back() -> void:

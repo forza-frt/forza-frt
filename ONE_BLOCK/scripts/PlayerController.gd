@@ -33,7 +33,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if enabled and event.is_pressed() and KEYS.has(event.keycode):
+	if enabled and event.is_pressed() and KEYS.has(event.keycode) and get_tree().get_nodes_in_group("popups").is_empty():
 		get_viewport().set_input_as_handled()
 		direction.emit(KEYS[event.keycode])
 

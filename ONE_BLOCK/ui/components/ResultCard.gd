@@ -23,12 +23,11 @@ static func render(host: Node, i: Dictionary) -> Image:
 	vp.add_child(card)
 	host.add_child(vp)
 	# In low-processor mode a static screen produces no frames, so frame_post_draw may never fire.
-	var low_power := OS.low_processor_usage_mode
 	OS.low_processor_usage_mode = false
 	for n in 3: await host.get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := vp.get_texture().get_image()
-	OS.low_processor_usage_mode = low_power
+	OS.low_processor_usage_mode = ProjectSettings.get_setting("application/run/low_processor_mode", true)
 	vp.queue_free()
 	return image
 
