@@ -41,4 +41,4 @@ func resumed() -> void:
 
 func go_back() -> void:
 	SaveManager.save_game()
-	get_tree().quit()
+	if not OS.has_feature("web"): get_tree().quit()

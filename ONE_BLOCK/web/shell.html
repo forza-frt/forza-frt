@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ONE BLOCK</title>
+<meta name="claude:search" content="ONE BLOCK, a playable pastel block-pushing puzzle game in the browser. The player swipes or uses arrow keys to move a small cube and push colored blocks onto matching tiles, across garden, ice and space worlds with 60 levels, a daily puzzle, undo and hints. Similar to Sokoban.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#F8F0E2;color:#29272B;font:600 17px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#canvas{display:block;outline:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#F8F0E2;text-align:center;padding:24px}
+#load[hidden],#card[hidden]{display:none}
+#load h1{margin:0;font-size:44px;line-height:1.05}
+#cube{width:92px;height:92px;border-radius:28px;background:#5A5270;box-shadow:inset 0 -9px #453E5C;position:relative}
+#cube i{position:absolute;top:34px;width:20px;height:25px;border-radius:50%;background:radial-gradient(circle at 50% 58%,#29272B 42%,#fff 46%)}
+#cube i:first-child{left:20px}#cube i:last-child{right:20px}
+#bar{width:min(260px,70vw);height:14px;border-radius:7px;background:#E7DCCB;overflow:hidden}
+#fill{height:100%;width:0;border-radius:7px;background:#F4C75D}
+#note{min-height:24px;max-width:34ch;margin:0}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(41,39,43,.86);color:#fff;padding:16px;box-sizing:border-box;text-align:center}
+#card img{max-width:100%;max-height:62vh;border-radius:20px;-webkit-touch-callout:default}
+#card p{margin:0}
+#card div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+button{font:inherit;min-height:48px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:#29272B;cursor:pointer}
+button.main{background:#F4C75D}
+button:focus-visible{outline:3px solid #6AADE0;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="canvas">This game needs a browser with canvas support.</canvas>
+<div id="load">
+  <div id="cube"><i></i><i></i></div>
+  <h1>ONE BLOCK</h1>
+  <div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div>
+  <p id="note">Loading...</p>
+</div>
+<div id="card" hidden>
+  <img alt="Result card">
+  <p>Press and hold the picture to save or share it.</p>
+  <div><button id="send" class="main">Share</button><button id="copy">Copy text</button><button id="close">Close</button></div>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+const config = $GODOT_CONFIG;
+const $ = id => document.getElementById(id);
+const PARTS = window.ONE_BLOCK_PARTS || 0;  // tools/build_web.sh splits the engine for hosts with a file size limit
+const wasm = config.executable + '.wasm';
+const realFetch = window.fetch.bind(window);
+
+// Serve the split engine to Godot's loader as one streamed file.
+window.fetch = (url, options) => {
+  if (!PARTS || !String(url).endsWith(wasm)) return realFetch(url, options);
+  const parts = Array.from({length: PARTS}, (_, i) => realFetch(config.executable + '.part' + i + '.wasm').then(r => {
+    if (!r.ok) throw new Error('Engine part ' + i + ': HTTP ' + r.status);
+    return r.body.getReader();
+  }));
+  let i = 0;
+  const body = new ReadableStream({
+    async pull(controller) {
+      try {
+        while (i < parts.length) {
+          const {done, value} = await (await parts[i]).read();
+          if (!done) return controller.enqueue(value);
+          i++;
+        }
+        controller.close();
+      } catch (e) { controller.error(e); }
+    }
+  });
+  return Promise.resolve(new Response(body, {headers: {'Content-Type': 'application/wasm'}}));
+};
+
+const fail = message => { $('bar').hidden = true; $('note').textContent = message; };
+const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+if (missing.length) fail('This browser cannot run the game: ' + missing.join(', '));
+else new Engine(config).startGame({
+  onProgress(current, total) {
+    const all = total || Object.values(config.fileSizes || {}).reduce((a, b) => a + b, 0);
+    const share = all ? Math.min(1, current / all) : 0;
+    $('fill').style.width = share * 100 + '%';
+    $('note').textContent = share >= 1 ? 'Starting...' : 'Loading ' + Math.round(share * 100) + '%';
+  }
+}).then(() => { $('load').hidden = true; $('canvas').focus(); },
+        e => fail('The game could not start. ' + (e && e.message || e)));
+
+let text = '', file = null;
+window.oneBlockShare = (base64, message) => {
+  text = message;
+  file = new File([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], 'one_block.png', {type: 'image/png'});
+  $('card').querySelector('img').src = 'data:image/png;base64,' + base64;
+  let can = false;
+  try { can = navigator.canShare && navigator.canShare({files: [file]}) && window.top === window; } catch (e) {}
+  $('send').hidden = !can;
+  $('copy').textContent = 'Copy text';
+  $('card').hidden = false;
+};
+$('send').onclick = () => navigator.share({files: [file], text}).catch(() => {});
+$('copy').onclick = () => navigator.clipboard.writeText(text).then(
+  () => { $('copy').textContent = 'Copied'; }, () => { $('copy').textContent = 'Copying is blocked here'; });
+$('close').onclick = () => { $('card').hidden = true; $('canvas').focus(); };
+}
+</script>
+</body>
+</html>

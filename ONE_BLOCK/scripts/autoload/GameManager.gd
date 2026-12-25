@@ -114,6 +114,10 @@ func share_result(info: Dictionary) -> void:
 	if ProjectSettings.get_setting("one_block/deep_links_registered", false):
 		text += "\n" + (DeepLinkService.build_challenge(info.date, info.moves) if info.kind == "daily"
 			else DeepLinkService.build_level(info.id, info.moves))
+	if OS.has_feature("web"):
+		# The page shows the card as a normal image, so it can be saved with a long press.
+		JavaScriptBridge.get_interface("window").oneBlockShare(Marshalls.raw_to_base64(image.save_png_to_buffer()), text)
+		return
 	match share.share_image(image, text):
 		ShareService.Result.SAVED_LOCALLY: toast("Result copied - paste it anywhere")
 		ShareService.Result.FAILED: toast("Sharing is not available right now")

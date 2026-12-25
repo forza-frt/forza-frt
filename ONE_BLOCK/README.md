@@ -36,6 +36,13 @@ xvfb-run -a -s "-screen 0 1400x1500x24" godot --audio-driver Dummy --resolution 
 godot --headless --export-debug Android build/one_block_debug.apk
 ```
 
+Веб-версия (папку `build/web` можно выложить на любой статический хостинг):
+
+```bash
+tools/build_web.sh
+node tests/web_smoke.cjs     # проверка касаниями в эмуляции iPhone, нужен Playwright
+```
+
 Подписанный AAB и сборка iOS описаны в [ANDROID_RELEASE_GUIDE](docs/ANDROID_RELEASE_GUIDE.md) и [IOS_RELEASE_GUIDE](docs/IOS_RELEASE_GUIDE.md).
 
 ## Пересборка ресурсов
