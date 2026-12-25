@@ -1,5 +1,0 @@
--r requirements.txt
-pytest>=8
-pytest-asyncio>=1.0
-pypdf>=5
-ruff
