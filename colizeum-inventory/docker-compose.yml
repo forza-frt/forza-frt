@@ -1,0 +1,56 @@
+name: colizeum-inventory
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: colizeum
+      POSTGRES_DB: colizeum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # Порт наружу не публикуется: база доступна только внутри сети compose
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U colizeum -d colizeum"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  bot:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://colizeum:${POSTGRES_PASSWORD}@db:5432/colizeum
+    volumes:
+      - bot_logs:/srv/logs
+    logging: *logging
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGHOST: db
+      PGUSER: colizeum
+      PGDATABASE: colizeum
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["sh", "/backup-loop.sh"]
+    logging: *logging
+
+volumes:
+  db_data:
+  bot_logs:
