@@ -1,0 +1,14 @@
+{
+  "name": "ARBattle.Game",
+  "rootNamespace": "ARBattle.Game",
+  "references": [
+    "ARBattle.Core",
+    "ARBattle.Client",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems",
+    "Unity.XR.CoreUtils",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "autoReferenced": true
+}
