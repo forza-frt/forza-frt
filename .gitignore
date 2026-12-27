@@ -4,3 +4,8 @@ dev-dist
 .env
 *.log
 test-results
+
+# AR Battle
+ar-battle/**/bin/
+ar-battle/**/obj/
+ar-battle/server/ARBattle.Server/data/

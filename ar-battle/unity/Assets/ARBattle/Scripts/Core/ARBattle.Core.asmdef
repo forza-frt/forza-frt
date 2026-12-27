@@ -1,0 +1,9 @@
+{
+  "name": "ARBattle.Core",
+  "rootNamespace": "ARBattle.Core",
+  "references": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}
