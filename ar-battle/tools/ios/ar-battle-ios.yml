@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-15
+    # Intel Macs: the arm64 pool is often out of capacity and drops queued jobs after 15 minutes.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
