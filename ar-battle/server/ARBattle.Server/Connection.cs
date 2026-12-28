@@ -18,7 +18,8 @@ public sealed class Connection(WebSocket socket)
     public void Send(Message m) { if (!_out.Writer.TryWrite(Codec.Encode(m))) socket.Abort(); }
 
     /// <summary>Close after flushing. The client treats a policy close as final and does not retry.</summary>
-    public void Reject(string reason) { _closeReason = reason; _out.Writer.TryComplete(); }
+    /// <remarks>The first reason wins, so the final "closing" never hides why a connection was refused.</remarks>
+    public void Reject(string reason) { _closeReason ??= reason; _out.Writer.TryComplete(); }
     public void Abort() { _out.Writer.TryComplete(); socket.Abort(); }
 
     public async Task WriteLoop(CancellationToken ct)
