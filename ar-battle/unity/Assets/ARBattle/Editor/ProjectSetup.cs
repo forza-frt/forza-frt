@@ -17,14 +17,15 @@ using UnityEngine.XR.Management;
 namespace ARBattle.EditorTools
 {
     /// <summary>
-    /// Everything that would otherwise be clicked by hand: player settings, ARCore, the scene and the APK.
-    /// Command line: Unity -batchmode -quit -projectPath unity -executeMethod ARBattle.EditorTools.ProjectSetup.BuildAndroid
+    /// Everything that would otherwise be clicked by hand: player settings, ARCore and ARKit, the scene and the builds.
+    /// Command line: Unity -batchmode -quit -projectPath unity -executeMethod ARBattle.EditorTools.ProjectSetup.BuildAndroid (or BuildIOS)
     /// </summary>
     public static class ProjectSetup
     {
         const string ScenePath = "Assets/ARBattle/Scenes/Main.unity";
         const string XrSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
         const string ApkPath = "Builds/ARBattle.apk";
+        const string XcodePath = "Builds/iOS";
 
         /// <summary>Applies every setting and rebuilds the scene from code.</summary>
         [MenuItem("AR Battle/Setup project")]
@@ -47,19 +48,31 @@ namespace ARBattle.EditorTools
         [MenuItem("AR Battle/Build Android APK")]
         public static void BuildAndroid()
         {
+            EditorUserBuildSettings.buildAppBundle = false;
+            Build(BuildTarget.Android, BuildTargetGroup.Android, ApkPath);
+        }
+
+        /// <summary>
+        /// Exports the Xcode project. Works on Windows too; turning it into an .ipa needs macOS
+        /// (see .github/workflows/ar-battle-ios.yml).
+        /// </summary>
+        [MenuItem("AR Battle/Export iOS Xcode project")]
+        public static void BuildIOS() => Build(BuildTarget.iOS, BuildTargetGroup.iOS, XcodePath);
+
+        static void Build(BuildTarget target, BuildTargetGroup group, string path)
+        {
             try
             {
-                if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
-                    EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+                if (EditorUserBuildSettings.activeBuildTarget != target)
+                    EditorUserBuildSettings.SwitchActiveBuildTarget(group, target);
                 Configure(false);
-                Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
-                EditorUserBuildSettings.buildAppBundle = false;
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[] { ScenePath },
-                    locationPathName = ApkPath,
-                    target = BuildTarget.Android,
-                    targetGroup = BuildTargetGroup.Android,
+                    locationPathName = path,
+                    target = target,
+                    targetGroup = group,
                     options = BuildOptions.None,
                 });
                 var s = report.summary;
@@ -96,6 +109,19 @@ namespace ARBattle.EditorTools
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Android, ManagedStrippingLevel.Low);
 
+            // iOS: ARKit needs iOS 11, but recent Xcode only targets 15 and later.
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.arbattle.game");
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+            PlayerSettings.iOS.cameraUsageDescription = "Камера нужна, чтобы видеть соперника и его маркер.";
+            PlayerSettings.iOS.locationUsageDescription = "Геолокация нужна только для поиска соперников рядом. Точные координаты никуда не передаются.";
+            // Signing happens later: in CI the archive is unsigned, and Sideloadly signs it with the player's Apple ID.
+            PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
+            // A home-network server is ws://, not wss://.
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+
             // Both input backends: the UI uses the Input System, GPS uses the legacy LocationService.
             var settings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
             if (settings != null)
@@ -120,19 +146,31 @@ namespace ARBattle.EditorTools
                 EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, perTarget, true);
             }
 
-            if (!perTarget.HasSettingsForBuildTarget(BuildTargetGroup.Android)) perTarget.CreateDefaultSettingsForBuildTarget(BuildTargetGroup.Android);
-            var general = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);
-            if (!perTarget.HasManagerSettingsForBuildTarget(BuildTargetGroup.Android)) perTarget.CreateDefaultManagerSettingsForBuildTarget(BuildTargetGroup.Android);
-            general.InitManagerOnStart = true;
-            XRPackageMetadataStore.AssignLoader(general.AssignedSettings, "UnityEngine.XR.ARCore.ARCoreLoader", BuildTargetGroup.Android);
+            AssignLoader(perTarget, BuildTargetGroup.Android, "UnityEngine.XR.ARCore.ARCoreLoader");
+            AssignLoader(perTarget, BuildTargetGroup.iOS, "UnityEngine.XR.ARKit.ARKitLoader");
             EditorUtility.SetDirty(perTarget);
-            EditorUtility.SetDirty(general);
+
+            // The app cannot run without ARKit, so the App Store and sideloading tools only offer it to capable iPhones.
+            var arkit = UnityEditor.XR.ARKit.ARKitSettings.GetOrCreateSettings();
+            arkit.requirement = UnityEditor.XR.ARKit.ARKitSettings.Requirement.Required;
+            arkit.faceTracking = false;
+            EditorUtility.SetDirty(arkit);
 
             // ARCore itself is required, but depth is not used: requiring it would hide the app from most phones.
             var arcore = UnityEditor.XR.ARCore.ARCoreSettings.GetOrCreateSettings();
             arcore.requirement = UnityEditor.XR.ARCore.ARCoreSettings.Requirement.Required;
             arcore.depth = UnityEditor.XR.ARCore.ARCoreSettings.Requirement.Optional;
             EditorUtility.SetDirty(arcore);
+        }
+
+        static void AssignLoader(XRGeneralSettingsPerBuildTarget perTarget, BuildTargetGroup group, string loader)
+        {
+            if (!perTarget.HasSettingsForBuildTarget(group)) perTarget.CreateDefaultSettingsForBuildTarget(group);
+            if (!perTarget.HasManagerSettingsForBuildTarget(group)) perTarget.CreateDefaultManagerSettingsForBuildTarget(group);
+            var general = perTarget.SettingsForBuildTarget(group);
+            general.InitManagerOnStart = true;
+            XRPackageMetadataStore.AssignLoader(general.AssignedSettings, loader, group);
+            EditorUtility.SetDirty(general);
         }
 
         static void CreateScene()

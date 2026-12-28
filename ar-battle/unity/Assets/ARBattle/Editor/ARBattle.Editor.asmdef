@@ -9,6 +9,7 @@
     "Unity.XR.Management",
     "Unity.XR.Management.Editor",
     "Unity.XR.ARCore.Editor",
+    "Unity.XR.ARKit.Editor",
     "Unity.InputSystem"
   ],
   "includePlatforms": ["Editor"],

@@ -12,6 +12,7 @@
     "com.unity.ugui": "2.7.0",
     "com.unity.xr.arcore": "6.7.1",
     "com.unity.xr.arfoundation": "6.7.1",
+    "com.unity.xr.arkit": "6.7.1",
     "com.unity.xr.legacyinputhelpers": "6.0.0",
     "com.unity.xr.management": "6.0.0",
     "com.unity.modules.accessibility": "1.0.0",

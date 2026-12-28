@@ -27,11 +27,17 @@ namespace ARBattle.Game
                     yield return null;
             }
 #endif
+#if UNITY_IOS
+            // iOS asks for permission on the first Start(); until then isEnabledByUser can read false.
+            if (Input.location.status == LocationServiceStatus.Stopped) Input.location.Start(5f, 1f);
+#else
             if (!Input.location.isEnabledByUser) { done(null, "Включите геолокацию и разрешите её для AR Battle"); yield break; }
             if (Input.location.status != LocationServiceStatus.Running) Input.location.Start(5f, 1f);
+#endif
             float deadline = Time.realtimeSinceStartup + 20;
             while (Input.location.status == LocationServiceStatus.Initializing && Time.realtimeSinceStartup < deadline)
                 yield return new WaitForSecondsRealtime(0.25f);
+            if (Input.location.status == LocationServiceStatus.Failed) { done(null, "Разрешите AR Battle доступ к геолокации в настройках телефона"); yield break; }
             if (Input.location.status != LocationServiceStatus.Running) { done(null, "Не удалось определить местоположение"); yield break; }
 
             var d = Input.location.lastData;
