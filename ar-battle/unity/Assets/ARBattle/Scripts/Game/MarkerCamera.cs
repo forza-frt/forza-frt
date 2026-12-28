@@ -99,46 +99,35 @@ namespace ARBattle.Game
         {
             foreach (var d in _found)
             {
-                float side = d.SidePx;
-                if (side <= 1) continue;
-                float range = _shot.Fx * MarkerSizeM / side;
-                var dir = RayThrough(d.Center.X / _shot.W, d.Center.Y / _shot.H, out float cosine);
+                float depth = CameraGeometry.DepthM(_shot.Fx, MarkerSizeM, d.SidePx);
+                if (float.IsNaN(depth)) continue;
+                var dir = RayThrough(d.Center.X, d.Center.Y, out float cosine);
                 Seen?.Invoke(new MarkerSighting
                 {
                     Id = d.Id,
-                    RangeM = range,
+                    RangeM = depth,
                     // The pinhole range is a depth along the optical axis, not along the ray.
-                    World = _shot.Pos + dir * (range / Mathf.Max(0.2f, cosine)),
+                    World = _shot.Pos + dir * CameraGeometry.RayDistanceM(depth, cosine),
                     Time = _shot.Time,
                 });
             }
         }
 
-        /// <summary>World direction through a CPU-image point (0..1, origin top-left).</summary>
-        Vector3 RayThrough(float u, float v, out float cosine)
+        /// <summary>World direction through a CPU-image pixel (origin top-left).</summary>
+        Vector3 RayThrough(float x, float y, out float cosine)
         {
-            if (FlipImageY) v = 1 - v;
-            var vp = ImageToViewport(_shot.Display, new Vector2(u, v));
-            var clip = new Vector4(vp.x * 2 - 1, vp.y * 2 - 1, 1, 1);
+            var tex = CameraGeometry.ImageToTexture(x, y, _shot.W, _shot.H, FlipImageY);
+            var vp = Affine(_shot.Display).TextureToViewport(tex);
+            var clip = new Vector4(vp.X * 2 - 1, vp.Y * 2 - 1, 1, 1);
             var view = _shot.InvProjection * clip;
             var local = new Vector3(view.x / view.w, view.y / view.w, -view.z / view.w).normalized;
             cosine = local.z;
             return _shot.Rot * local;
         }
 
-        /// <summary>
-        /// The background shader samples the camera texture at uv·M (row vector), uv being viewport coordinates.
-        /// Inverting that 2D affine map takes a camera-image point back to the viewport.
-        /// </summary>
-        static Vector2 ImageToViewport(Matrix4x4 m, Vector2 t)
-        {
-            float a = m[0, 0], b = m[1, 0], c = m[2, 0];
-            float d = m[0, 1], e = m[1, 1], f = m[2, 1];
-            float det = a * e - b * d;
-            if (Mathf.Abs(det) < 1e-6f) return t;
-            float x = t.x - c, y = t.y - f;
-            return new Vector2((e * x - b * y) / det, (a * y - d * x) / det);
-        }
+        /// <summary>The background shader computes tex = [u v 1]·M with M's rows 0–2 and columns 0–1.</summary>
+        static DisplayTransform Affine(Matrix4x4 m) =>
+            new DisplayTransform(m[0, 0], m[1, 0], m[2, 0], m[0, 1], m[1, 1], m[2, 1]);
 
         /// <summary>For the debug overlay: where a world point is on screen, or null if behind the camera.</summary>
         public Vector2? ToScreen(Vector3 world)

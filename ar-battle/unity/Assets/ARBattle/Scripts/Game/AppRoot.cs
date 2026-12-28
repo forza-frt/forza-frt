@@ -69,7 +69,7 @@ namespace ARBattle.Game
             Application.targetFrameRate = 60;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             _cfg = GameConfig.Load();
-            Markers.FlipImageY = _cfg.flipImageY;
+            Markers.FlipImageY = _cfg.FlipImageY;
             Markers.MarkerSizeM = _rules.MarkerSizeM;
             _net = new GameNet(_cfg);
             _net.Received += OnMessage;
@@ -231,6 +231,14 @@ namespace ARBattle.Game
             Ui.Label(p, "Адрес вида ws://192.168.1.10:5000/ws", 34, Ui.Muted);
             var url = Ui.Input(p, "ws://…", _cfg.ServerUrl, InputField.ContentType.Standard);
             Ui.Button(p, "Сохранить и подключиться", () => { _cfg.ServerUrl = url.text; Connect(); });
+            Ui.Space(p, 30);
+            Ui.Label(p, "Если жёлтая рамка в бою не совпадает с маркером, а уезжает зеркально вверх или вниз, переверните изображение камеры.", 30, Ui.Muted);
+            Ui.Button(p, _cfg.FlipImageY ? "Изображение перевёрнуто: да" : "Изображение перевёрнуто: нет", () =>
+            {
+                _cfg.FlipImageY = !_cfg.FlipImageY;
+                Markers.FlipImageY = _cfg.FlipImageY;
+                ShowSettings();
+            }, Ui.Card);
             if (!_cfg.IsDev && !_net.CanConnect) Ui.Button(p, "Назад", ShowLogin, Ui.Card);
         }
 
@@ -476,14 +484,17 @@ namespace ARBattle.Game
             h.Top.text = $"{remaining / 60000}:{remaining / 1000 % 60:00}";
 
             int phaseLeft = Mathf.Max(0, m.PhaseLeftMs - since);
+            bool tracking = ARSession.state == ARSessionState.SessionTracking;
+            // The countdown is the last consent gate, so each side must actually see the other before it starts.
+            bool seesFoe = _combat.State == TargetState.Detected || _combat.State == TargetState.Locked;
             switch (m.Phase)
             {
                 case MatchPhase.Calibrating:
-                    bool tracking = ARSession.state == ARSessionState.SessionTracking;
                     h.Center.text = me.Calibrated
                         ? (foe.Calibrated ? "Оба готовы" : "Ждём соперника…")
-                        : tracking ? "Камера готова. Наденьте маркер и нажмите «Готов»"
-                                   : "Медленно поведите телефоном вокруг, чтобы AR нашёл пространство";
+                        : !tracking ? "Медленно поведите телефоном вокруг, чтобы AR нашёл пространство"
+                        : !seesFoe ? "Наденьте маркер и наведите камеру на маркер соперника"
+                        : "Маркер соперника виден — жёлтая рамка должна быть на нём. Нажмите «Готов»";
                     break;
                 case MatchPhase.Countdown: h.Center.text = Mathf.CeilToInt(phaseLeft / 1000f).ToString(); break;
                 case MatchPhase.Paused: h.Center.text = "ПАУЗА\n" + (me.SafetyPaused ? "Нажмите «Продолжить»" : "Соперник приостановил матч"); break;
@@ -491,7 +502,7 @@ namespace ARBattle.Game
             }
 
             h.Ready.gameObject.SetActive(m.Phase == MatchPhase.Calibrating && !me.Calibrated);
-            h.Ready.interactable = ARSession.state == ARSessionState.SessionTracking;
+            h.Ready.interactable = tracking && seesFoe;
             h.Fire.gameObject.SetActive(live);
             h.Reload.gameObject.SetActive(live);
             h.Pause.gameObject.SetActive(live || m.Phase == MatchPhase.Paused || m.Phase == MatchPhase.Countdown);

@@ -26,6 +26,15 @@ namespace ARBattle.Game
             set { PlayerPrefs.SetString(ServerKey, value.Trim()); PlayerPrefs.Save(); }
         }
 
+        const string FlipKey = "arbattle.flipY";
+
+        /// <summary>The image flip, adjustable in the app so a device can be fixed without a rebuild.</summary>
+        public bool FlipImageY
+        {
+            get => PlayerPrefs.GetInt(FlipKey, flipImageY ? 1 : 0) != 0;
+            set { PlayerPrefs.SetInt(FlipKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         public static GameConfig Load()
         {
             var asset = Resources.Load<TextAsset>("ARBattleConfig");

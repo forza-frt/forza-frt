@@ -26,12 +26,20 @@ namespace ARBattle.EditorTools
         const string XrSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
         const string ApkPath = "Builds/ARBattle.apk";
 
+        /// <summary>Applies every setting and rebuilds the scene from code.</summary>
         [MenuItem("AR Battle/Setup project")]
-        public static void Setup()
+        public static void Setup() => Configure(true);
+
+        /// <summary>
+        /// Builds create the scene only when it is missing: regenerating it would give every object new ids
+        /// and turn each build into a large meaningless diff.
+        /// </summary>
+        static void Configure(bool rebuildScene)
         {
             ConfigurePlayer();
             ConfigureXR();
-            CreateScene();
+            if (rebuildScene || !File.Exists(ScenePath)) CreateScene();
+            else EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("[ARBattle] Project configured");
         }
@@ -43,7 +51,7 @@ namespace ARBattle.EditorTools
             {
                 if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                     EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
-                Setup();
+                Configure(false);
                 Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
                 EditorUserBuildSettings.buildAppBundle = false;
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
