@@ -1,0 +1,61 @@
+# Turns the Xcode project exported by Unity on Windows into an unsigned .ipa.
+# It lives on the ar-battle-ios-xcode branch together with that project; see tools/ios/push-ios-build.sh.
+# Sideloadly (or AltStore) signs the .ipa with the player's own Apple ID when installing it.
+name: AR Battle iOS
+
+on:
+  push:
+    branches: [ar-battle-ios-xcode]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the Xcode project
+        run: |
+          cat xcode/part-* > xcode.tar.gz
+          shasum -a 256 -c xcode/SHA256SUMS
+          mkdir project && tar -xzf xcode.tar.gz -C project
+          cat xcode/BUILD_INFO.txt
+
+      - name: Archive without signing
+        working-directory: project
+        run: |
+          xcodebuild -version
+          if ! xcodebuild archive \
+              -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+              -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ARBattle.xcarchive" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+              > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
+            grep -E 'error:|\*\* ARCHIVE FAILED' "$RUNNER_TEMP/xcodebuild.log" | head -50
+            tail -n 80 "$RUNNER_TEMP/xcodebuild.log"
+            exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Keep the Xcode log when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+
+      - name: Package the .ipa
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/ARBattle.xcarchive/Products/Applications/"*.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry ARBattle.ipa Payload
+          ls -lh ARBattle.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARBattle-ipa
+          path: ${{ runner.temp }}/ipa/ARBattle.ipa
+          retention-days: 14
