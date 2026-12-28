@@ -155,12 +155,36 @@ namespace ARBattle.EditorTools
             arkit.requirement = UnityEditor.XR.ARKit.ARKitSettings.Requirement.Required;
             arkit.faceTracking = false;
             EditorUtility.SetDirty(arkit);
+            EnableArKitForBuild();
 
             // ARCore itself is required, but depth is not used: requiring it would hide the app from most phones.
             var arcore = UnityEditor.XR.ARCore.ARCoreSettings.GetOrCreateSettings();
             arcore.requirement = UnityEditor.XR.ARCore.ARCoreSettings.Requirement.Required;
             arcore.depth = UnityEditor.XR.ARCore.ARCoreSettings.Requirement.Optional;
             EditorUtility.SetDirty(arcore);
+        }
+
+        const string ArKitDefine = "UNITY_XR_ARKIT_LOADER_ENABLED";
+
+        /// <summary>
+        /// The ARKit package learns that its loader is on from an editor-window coroutine, which never runs in batch mode.
+        /// A command-line build then leaves out libUnityARKit.a and compiles ARKit as stubs: the app starts, but no AR
+        /// session ever runs and iOS never even asks for the camera. Do the package's own check by hand instead.
+        /// </summary>
+        static void EnableArKitForBuild()
+        {
+            var ios = UnityEditor.Build.NamedBuildTarget.iOS;
+            var defines = PlayerSettings.GetScriptingDefineSymbols(ios).Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+            if (!defines.Contains(ArKitDefine))
+            {
+                defines.Add(ArKitDefine);
+                PlayerSettings.SetScriptingDefineSymbols(ios, string.Join(";", defines));
+            }
+
+            var processor = typeof(UnityEditor.XR.ARKit.ARKitSettings).Assembly.GetType("UnityEditor.XR.ARKit.ARKitBuildProcessor");
+            var field = processor?.GetField("loaderEnabled", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            if (field == null) throw new InvalidOperationException("ARKit package changed: ARKitBuildProcessor.loaderEnabled not found");
+            field.SetValue(null, true);
         }
 
         static void AssignLoader(XRGeneralSettingsPerBuildTarget perTarget, BuildTargetGroup group, string loader)

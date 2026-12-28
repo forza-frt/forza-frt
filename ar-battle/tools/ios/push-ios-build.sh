@@ -20,6 +20,9 @@ rm -rf "$XCODE"
   -executeMethod ARBattle.EditorTools.ProjectSetup.BuildIOS -logFile "$ARB/unity/Builds/ios-export.log" \
   || { echo "Unity export failed, see unity/Builds/ios-export.log"; grep -E 'error|Build Failed' "$ARB/unity/Builds/ios-export.log" | tail -20; exit 1; }
 test -d "$XCODE/Unity-iPhone.xcodeproj" || { echo "No Xcode project in $XCODE"; exit 1; }
+# Without the native ARKit library the app starts but never opens the camera.
+grep -q "libUnityARKit.a" "$XCODE/Unity-iPhone.xcodeproj/project.pbxproj" \
+  || { echo "ARKit native library is missing from the Xcode project: AR would not start"; exit 1; }
 
 echo "== Packing"
 rm -rf "$WORK" && mkdir -p "$WORK/xcode" "$WORK/.github/workflows"
