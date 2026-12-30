@@ -1,3 +1,4 @@
+#nullable disable
 using ARBattle.Core.Tracking;
 using ARBattle.Core.Vision;
 using Xunit;

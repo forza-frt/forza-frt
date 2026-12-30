@@ -1,3 +1,4 @@
+#nullable disable
 using ARBattle.Core;
 using Xunit;
 

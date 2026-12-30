@@ -1,0 +1,7 @@
+{
+  "serverUrl": "ws://192.168.1.10:5000/ws",
+  "authMode": "Dev",
+  "firebaseApiKey": "",
+  "firebaseEmulatorHost": "",
+  "flipImageY": false
+}

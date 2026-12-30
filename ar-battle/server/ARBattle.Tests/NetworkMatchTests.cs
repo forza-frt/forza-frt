@@ -1,3 +1,4 @@
+#nullable disable
 using System.Diagnostics;
 using ARBattle.Client;
 using ARBattle.Core;
@@ -7,13 +8,13 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 /// <summary>Two real clients (the same WebSocket transport the phone uses) against the real server on a TCP port.</summary>
-public sealed class ServerFixture : IDisposable
+public sealed class QuickServer : IDisposable
 {
     public readonly WebApplicationFactory<Program> Factory;
     public readonly Uri Ws;
     public readonly string DataFile = Path.Combine(Path.GetTempPath(), "arbattle-test-" + Guid.NewGuid().ToString("N") + ".json");
 
-    public ServerFixture()
+    public QuickServer()
     {
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
@@ -33,7 +34,7 @@ public sealed class ServerFixture : IDisposable
     public void Dispose() { Factory.Dispose(); File.Delete(DataFile); }
 }
 
-public sealed class NetworkMatchTests(ServerFixture server) : IClassFixture<ServerFixture>
+public sealed class NetworkMatchTests(QuickServer server) : IClassFixture<QuickServer>
 {
     sealed class Phone : IDisposable
     {

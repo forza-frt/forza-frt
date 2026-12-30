@@ -1,0 +1,17 @@
+{
+  "name": "ARBattle.Editor",
+  "rootNamespace": "ARBattle.EditorTools",
+  "references": [
+    "ARBattle.Core",
+    "ARBattle.Game",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.CoreUtils",
+    "Unity.XR.Management",
+    "Unity.XR.Management.Editor",
+    "Unity.XR.ARCore.Editor",
+    "Unity.XR.ARKit.Editor",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}
