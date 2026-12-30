@@ -324,6 +324,9 @@ public sealed partial class GameHub(HubOptions opt, IProfileStore store, ILogger
                 else p.Send(new ShotFired { Shot = r });
                 break;
             case Reload: m.Sim.Reload(slot, Now); break;
+            case SetLoadout x: m.Sim.SetLoadout(slot, x.Weapon ?? "", Now); break;
+            case UseShield: m.Sim.UseShield(slot, Now); break;
+            case UseOverdrive: m.Sim.UseOverdrive(slot, Now); break;
             case SafetyPause x: m.Sim.SetSafetyPause(slot, x.Paused, Now); break;
             case LeaveMatch: m.Sim.Leave(slot, Now); break;
             default: return;
@@ -332,12 +335,22 @@ public sealed partial class GameHub(HubOptions opt, IProfileStore store, ILogger
         if (m.Sim.Phase == MatchPhase.Finished) End(m);
     }
 
-    static FighterState[] Fighters(Match m) => m.Sim.Players.Select((c, i) => new FighterState
+    static int Left(long until, long now) => until > now ? (int)(until - now) : 0;
+
+    static FighterState[] Fighters(Match m)
     {
-        Card = m.Players[i].Card, MarkerId = c.MarkerId, Health = c.Health, Ammo = c.Ammo, Hits = c.Hits, Shots = c.Shots,
-        ReloadLeftMs = c.ReloadEndsAt > 0 ? (int)Math.Max(1, c.ReloadEndsAt - Now) : 0,
-        Calibrated = c.Calibrated, Connected = c.Connected, SafetyPaused = c.SafetyPaused,
-    }).ToArray();
+        long now = Now;
+        // While paused the clocks are frozen, so show what was left at the moment of the pause.
+        return m.Sim.Players.Select((c, i) => new FighterState
+        {
+            Card = m.Players[i].Card, Weapon = c.Weapon.Id, MarkerId = c.MarkerId, Health = c.Health, Ammo = c.Ammo,
+            Magazine = c.Weapon.Magazine, Hits = c.Hits, Shots = c.Shots, Crits = c.Crits, Blocks = c.Blocks,
+            DamageDealt = c.DamageDealt, RoundsWon = c.RoundsWon, Charge = c.Charge,
+            ReloadLeftMs = c.ReloadEndsAt > 0 ? Math.Max(1, Left(c.ReloadEndsAt, now)) : 0,
+            ShieldLeftMs = Left(c.ShieldUntil, now), ShieldReadyInMs = Left(c.ShieldReadyAt, now), OverdriveLeftMs = Left(c.OverdriveUntil, now),
+            Calibrated = c.Calibrated, Connected = c.Connected, SafetyPaused = c.SafetyPaused,
+        }).ToArray();
+    }
 
     void Broadcast(Match m)
     {
@@ -348,6 +361,7 @@ public sealed partial class GameHub(HubOptions opt, IProfileStore store, ILogger
             m.Players[i].Send(new MatchState
             {
                 MatchId = m.Id, You = i, Phase = m.Sim.Phase, Fighters = f, RemainingMs = (int)m.Sim.RemainingMs(now),
+                Round = m.Sim.Round, MaxRounds = m.Sim.Rules.MaxRounds, RoundWinners = [.. m.Sim.RoundWinners],
                 PhaseLeftMs = m.Sim.PhaseEndsAt > 0 ? (int)Math.Max(0, m.Sim.PhaseEndsAt - now) : 0,
             });
     }
@@ -371,11 +385,13 @@ public sealed partial class GameHub(HubOptions opt, IProfileStore store, ILogger
             {
                 MatchId = m.Id, Opponent = m.Players[1 - i].Profile.Nickname, Result = score == 1 ? "win" : score == 0 ? "loss" : "draw",
                 Reason = sim.Reason, Hits = me.Hits, Shots = me.Shots, HitsTaken = sim.Players[1 - i].Hits, RatingDelta = delta,
+                RoundsWon = me.RoundsWon, RoundsLost = sim.Players[1 - i].RoundsWon,
                 DurationMs = sim.PlayedMs, EndedAtUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             }, xp);
             ended[i] = new MatchEnded
             {
                 MatchId = m.Id, You = i, Winner = sim.Winner, Reason = sim.Reason, Rated = m.Rated, DurationMs = sim.PlayedMs,
+                RoundWinners = [.. sim.RoundWinners],
                 RatingDelta = delta, XpGained = xp, Fighters = fighters,
             };
         }

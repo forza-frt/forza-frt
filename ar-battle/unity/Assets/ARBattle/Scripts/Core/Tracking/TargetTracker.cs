@@ -12,6 +12,7 @@ namespace ARBattle.Core.Tracking
         public static Vec3 operator -(Vec3 a, Vec3 b) => new Vec3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
         public static Vec3 operator *(Vec3 a, float k) => new Vec3(a.X * k, a.Y * k, a.Z * k);
         public float Length => (float)Math.Sqrt(X * X + Y * Y + Z * Z);
+        public static float Dot(Vec3 a, Vec3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
     }
 
     /// <summary>

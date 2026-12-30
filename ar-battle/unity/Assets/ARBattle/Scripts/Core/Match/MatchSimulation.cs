@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace ARBattle.Core
 {
     public enum MatchPhase { Calibrating, Countdown, Live, Paused, Finished }
-    public enum EndReason { None, Knockout, TimeUp, Forfeit, Disconnect, Cancelled, PauseTimeout }
-    public enum ShotOutcome { Hit, Miss, NotLive, Cooldown, Reloading, NoAmmo, Duplicate }
+    public enum EndReason { None, Rounds, Forfeit, Disconnect, Cancelled, PauseTimeout }
+    public enum ShotOutcome { Hit, Miss, Blocked, NotLive, Cooldown, Reloading, NoAmmo, Shielded, Duplicate }
 
     /// <summary>What a client claims to see. Never trusted on its own; see <see cref="MatchSimulation"/>.</summary>
     public struct TargetEvidence
@@ -25,22 +25,19 @@ namespace ARBattle.Core
     {
         public string Uid;
         public int MarkerId;
-        public int Health;
-        public int Ammo;
-        public int Shots;
-        public int Hits;
+        public WeaponDef Weapon = Weapons.Pulse;
+        public int Health, Ammo;
+        public int Shots, Hits, Crits, Blocks, DamageDealt, RoundsWon;
+        public int Charge;
         public int LastSeq;
-        public long NextFireAt;
-        public long ReloadEndsAt;
-        public long LockSince = -1;
-        public long LastSeenAt = -1;
-        public bool Calibrated;
-        public bool Connected = true;
-        public bool SafetyPaused;
-        public long DisconnectedAt;
-        public long SafetyPausedAt;
+        public long NextFireAt, ReloadEndsAt, ShieldUntil, ShieldReadyAt, OverdriveUntil;
+        public long LockSince = -1, LastSeenAt = -1;
+        public bool Calibrated, Connected = true, SafetyPaused;
+        public long DisconnectedAt, SafetyPausedAt;
 
         public float Accuracy => Shots == 0 ? 0f : (float)Hits / Shots;
+        public bool Shielded(long now) => ShieldUntil > now;
+        public bool Overdrive(long now) => OverdriveUntil > now;
     }
 
     public struct ShotResult
@@ -49,47 +46,66 @@ namespace ARBattle.Core
         public int Seq;
         public ShotOutcome Outcome;
         public int Damage;
-        public bool Fired => Outcome == ShotOutcome.Hit || Outcome == ShotOutcome.Miss;
+        public bool Crit;
+        public bool Fired => Outcome == ShotOutcome.Hit || Outcome == ShotOutcome.Miss || Outcome == ShotOutcome.Blocked;
     }
 
     /// <summary>
-    /// Deterministic authoritative 1v1 match. No clock, no I/O: callers pass monotonic milliseconds.
-    /// Runs on the server only; clients render the snapshots it produces.
+    /// Deterministic authoritative 1v1 match, best of three rounds. No clock, no I/O: callers pass monotonic
+    /// milliseconds. Runs on the server only; clients render the snapshots it produces.
     /// </summary>
     public sealed class MatchSimulation
     {
         readonly GameRules _r;
-        readonly long _createdAt;
-        long _phaseEndsAt;
-        long _remainingMs;
-        long _pausedAt = -1;
+        long _phaseEndsAt, _remainingMs, _pausedAt = -1, _liveSince, _playedMs;
 
         public readonly Combatant[] Players;
         public MatchPhase Phase { get; private set; } = MatchPhase.Calibrating;
         public EndReason Reason { get; private set; }
         /// <summary>0 or 1, or -1 for a draw or a cancelled match.</summary>
         public int Winner { get; private set; } = -1;
+        public int Round { get; private set; } = 1;
+        /// <summary>Winner of each finished round: 0, 1, or -1 for a drawn round.</summary>
+        public readonly List<int> RoundWinners = new List<int>();
         public GameRules Rules => _r;
+        public long PhaseEndsAt => _phaseEndsAt;
+        /// <summary>Time actually fought, excluding countdowns and pauses.</summary>
+        public int PlayedMs => (int)_playedMs;
 
         public MatchSimulation(GameRules rules, string uidA, int markerA, string uidB, int markerB, long now)
         {
             if (uidA == uidB) throw new ArgumentException("A match needs two different players");
             _r = rules;
-            _createdAt = now;
             _phaseEndsAt = now + rules.CalibrationTimeoutMs;
-            _remainingMs = rules.MatchMs;
-            Players = new[] { New(uidA, markerA), New(uidB, markerB) };
+            _remainingMs = rules.RoundMs;
+            Players = new[] { new Combatant { Uid = uidA, MarkerId = markerA }, new Combatant { Uid = uidB, MarkerId = markerB } };
+            foreach (var p in Players) ResetForRound(p);
         }
 
-        Combatant New(string uid, int marker) => new Combatant
-        { Uid = uid, MarkerId = marker, Health = _r.MaxHealth, Ammo = _r.MagazineSize };
+        void ResetForRound(Combatant p)
+        {
+            p.Health = _r.MaxHealth;
+            p.Ammo = p.Weapon.Magazine;
+            p.NextFireAt = p.ReloadEndsAt = p.ShieldUntil = p.ShieldReadyAt = p.OverdriveUntil = 0;
+        }
 
         public int SlotOf(string uid) => Players[0].Uid == uid ? 0 : Players[1].Uid == uid ? 1 : -1;
-        public long PhaseEndsAt => _phaseEndsAt;
 
-        public long RemainingMs(long now) => Phase == MatchPhase.Live
-            ? Math.Max(0, _phaseEndsAt - now)
+        public long RemainingMs(long now) => Phase == MatchPhase.Live ? Math.Max(0, _phaseEndsAt - now)
             : Phase == MatchPhase.Finished ? 0 : _remainingMs;
+
+        /// <summary>Weapon choice: before the match and between rounds only.</summary>
+        public bool SetLoadout(int slot, string weaponId, long now)
+        {
+            Tick(now);
+            var w = Weapons.Find(weaponId);
+            if (w == null || (Phase != MatchPhase.Calibrating && Phase != MatchPhase.Countdown)) return false;
+            var p = Players[slot];
+            p.Weapon = w;
+            p.Ammo = w.Magazine;
+            p.ReloadEndsAt = 0;
+            return true;
+        }
 
         /// <summary>
         /// Both cameras run and each sees the other's marker. This is the last consent gate:
@@ -127,35 +143,48 @@ namespace ARBattle.Core
         bool IsOpponentVisible(int slot, TargetEvidence e) =>
             e.MarkerId >= 0 && e.MarkerId == Players[1 - slot].MarkerId
             && e.AgeMs >= 0 && e.AgeMs <= _r.MaxEvidenceAgeMs
-            && e.RangeM >= _r.MinRangeM && e.RangeM <= _r.MaxRangeM; // NaN fails both
+            && e.RangeM >= _r.MinRangeM && e.RangeM <= _r.MaxRangeM // NaN fails both
+            && !float.IsNaN(e.AimX) && !float.IsNaN(e.AimY);
 
         public ShotResult Fire(int slot, int seq, TargetEvidence e, long now)
         {
             Tick(now);
             var me = Players[slot];
+            var w = me.Weapon;
             var res = new ShotResult { Shooter = slot, Seq = seq };
             if (seq <= me.LastSeq) { res.Outcome = ShotOutcome.Duplicate; return res; }
             me.LastSeq = seq;
+            bool od = me.Overdrive(now);
 
             if (Phase != MatchPhase.Live) res.Outcome = ShotOutcome.NotLive;
+            else if (me.Shielded(now)) res.Outcome = ShotOutcome.Shielded;
             else if (me.ReloadEndsAt > 0) res.Outcome = ShotOutcome.Reloading;
             else if (me.Ammo <= 0) res.Outcome = ShotOutcome.NoAmmo;
             else if (now < me.NextFireAt - _r.FireJitterMs) res.Outcome = ShotOutcome.Cooldown;
             else
             {
-                me.Ammo--;
+                if (!od) me.Ammo--;
                 me.Shots++;
-                me.NextFireAt = Math.Max(now, me.NextFireAt) + _r.FireCooldownMs;
-                if (IsHit(slot, e, now))
+                me.NextFireAt = Math.Max(now, me.NextFireAt) + (od ? (int)(w.CooldownMs * _r.OverdriveCooldown) : w.CooldownMs);
+                var foe = Players[1 - slot];
+                if (!IsHit(slot, e, now)) res.Outcome = ShotOutcome.Miss;
+                else if (foe.Shielded(now)) { res.Outcome = ShotOutcome.Blocked; foe.Blocks++; }
+                else
                 {
-                    var foe = Players[1 - slot];
                     res.Outcome = ShotOutcome.Hit;
-                    res.Damage = Math.Min(_r.Damage, foe.Health);
+                    res.Crit = e.AimX * e.AimX + e.AimY * e.AimY <= _r.CritRadiusM * _r.CritRadiusM;
+                    double dmg = w.Damage * (res.Crit ? _r.CritDamage : 1) * (od ? _r.OverdriveDamage : 1);
+                    res.Damage = Math.Min((int)Math.Round(dmg, MidpointRounding.AwayFromZero), foe.Health);
                     foe.Health -= res.Damage;
                     me.Hits++;
-                    if (foe.Health == 0) Finish(slot, EndReason.Knockout, now);
+                    if (res.Crit) me.Crits++;
+                    me.DamageDealt += res.Damage;
+                    if (!od) me.Charge = Math.Min(_r.ChargeMax, me.Charge + _r.ChargePerHitDealt);
+                    if (!foe.Overdrive(now)) foe.Charge = Math.Min(_r.ChargeMax, foe.Charge + _r.ChargePerHitTaken);
+                    if (foe.Health == 0) { EndRound(slot, now); return res; }
                 }
-                else res.Outcome = ShotOutcome.Miss;
+                // Empty magazine reloads by itself: one button less to think about.
+                if (me.Ammo == 0) me.ReloadEndsAt = now + w.ReloadMs;
             }
             return res;
         }
@@ -163,20 +192,44 @@ namespace ARBattle.Core
         bool IsHit(int slot, TargetEvidence e, long now)
         {
             var me = Players[slot];
+            float s = me.Weapon.HitScale;
             return IsOpponentVisible(slot, e)
+                && e.RangeM <= me.Weapon.MaxRangeM
                 && me.LockSince >= 0
                 && now - me.LastSeenAt <= _r.LockStaleMs
-                && now - me.LockSince >= _r.LockMinMs
-                && Math.Abs(e.AimX) <= _r.HitHalfWidthM
-                && e.AimY >= -_r.HitAboveM && e.AimY <= _r.HitBelowM;
+                && now - me.LockSince >= me.Weapon.LockMinMs
+                && Math.Abs(e.AimX) <= _r.HitHalfWidthM * s
+                && e.AimY >= -_r.HitAboveM * s && e.AimY <= _r.HitBelowM * s;
         }
 
         public bool Reload(int slot, long now)
         {
             Tick(now);
             var me = Players[slot];
-            if (Phase != MatchPhase.Live || me.ReloadEndsAt > 0 || me.Ammo == _r.MagazineSize) return false;
-            me.ReloadEndsAt = now + _r.ReloadMs;
+            if (Phase != MatchPhase.Live || me.ReloadEndsAt > 0 || me.Ammo == me.Weapon.Magazine || me.Overdrive(now)) return false;
+            me.ReloadEndsAt = now + me.Weapon.ReloadMs;
+            return true;
+        }
+
+        public bool UseShield(int slot, long now)
+        {
+            Tick(now);
+            var me = Players[slot];
+            if (Phase != MatchPhase.Live || now < me.ShieldReadyAt) return false;
+            me.ShieldUntil = now + _r.ShieldMs;
+            me.ShieldReadyAt = me.ShieldUntil + _r.ShieldCooldownMs;
+            return true;
+        }
+
+        public bool UseOverdrive(int slot, long now)
+        {
+            Tick(now);
+            var me = Players[slot];
+            if (Phase != MatchPhase.Live || me.Charge < _r.ChargeMax) return false;
+            me.Charge = 0;
+            me.OverdriveUntil = now + _r.OverdriveMs;
+            me.ReloadEndsAt = 0;
+            me.Ammo = me.Weapon.Magazine;
             return true;
         }
 
@@ -207,7 +260,7 @@ namespace ARBattle.Core
             if (AnyBlocker())
             {
                 if (Phase == MatchPhase.Paused) return;
-                if (Phase == MatchPhase.Live) _remainingMs = Math.Max(0, _phaseEndsAt - now);
+                if (Phase == MatchPhase.Live) LeaveLive(now);
                 if (_pausedAt < 0) _pausedAt = now;
                 Phase = MatchPhase.Paused;
                 _phaseEndsAt = 0;
@@ -217,6 +270,13 @@ namespace ARBattle.Core
                 Phase = MatchPhase.Countdown;
                 _phaseEndsAt = now + _r.CountdownMs;
             }
+        }
+
+        void LeaveLive(long now)
+        {
+            long end = Math.Min(now, _phaseEndsAt);
+            _playedMs += Math.Max(0, end - _liveSince);
+            _remainingMs = Math.Max(0, _phaseEndsAt - now);
         }
 
         /// <summary>Immediate exit. Always available, in any phase.</summary>
@@ -244,16 +304,20 @@ namespace ARBattle.Core
                     long liveAt = _phaseEndsAt;
                     if (_pausedAt >= 0)
                     {
-                        // Freeze weapon timers for the whole pause so nobody reloads for free.
+                        // Freeze every timer for the whole pause, so nobody reloads or recharges for free.
                         long frozen = liveAt - _pausedAt;
                         foreach (var p in Players)
                         {
-                            if (p.ReloadEndsAt > 0) p.ReloadEndsAt += frozen;
-                            p.NextFireAt += frozen;
+                            p.NextFireAt = Shift(p.NextFireAt, frozen);
+                            p.ReloadEndsAt = Shift(p.ReloadEndsAt, frozen);
+                            p.ShieldUntil = Shift(p.ShieldUntil, frozen);
+                            p.ShieldReadyAt = Shift(p.ShieldReadyAt, frozen);
+                            p.OverdriveUntil = Shift(p.OverdriveUntil, frozen);
                         }
                         _pausedAt = -1;
                     }
                     Phase = MatchPhase.Live;
+                    _liveSince = liveAt;
                     _phaseEndsAt = liveAt + _remainingMs;
                     Tick(now);
                     return true;
@@ -263,10 +327,10 @@ namespace ARBattle.Core
                         if (p.ReloadEndsAt > 0 && now >= p.ReloadEndsAt)
                         {
                             p.ReloadEndsAt = 0;
-                            p.Ammo = _r.MagazineSize;
+                            p.Ammo = p.Weapon.Magazine;
                             changed = true;
                         }
-                    if (now >= _phaseEndsAt) { Finish(Leader(), EndReason.TimeUp, now); changed = true; }
+                    if (now >= _phaseEndsAt) { EndRound(HealthLeader(), _phaseEndsAt); changed = true; }
                     break;
 
                 case MatchPhase.Paused:
@@ -274,14 +338,14 @@ namespace ARBattle.Core
                         if (!Players[i].Connected && now - Players[i].DisconnectedAt >= _r.DisconnectGraceMs)
                         {
                             bool both = !Players[1 - i].Connected;
-                            Finish(both ? Leader() : 1 - i, EndReason.Disconnect, now);
+                            Finish(both ? MatchLeader() : 1 - i, EndReason.Disconnect, now);
                             return true;
                         }
                     foreach (var p in Players)
                         if (p.SafetyPaused && now - p.SafetyPausedAt >= _r.SafetyPauseMaxMs)
                         {
-                            // Decided on health, exactly like the timer, so pausing can never dodge a loss.
-                            Finish(Leader(), EndReason.PauseTimeout, now);
+                            // Decided on the score so far, so pausing can never dodge a loss.
+                            Finish(MatchLeader(), EndReason.PauseTimeout, now);
                             return true;
                         }
                     break;
@@ -289,23 +353,43 @@ namespace ARBattle.Core
             return changed;
         }
 
-        int Leader()
+        long Shift(long t, long by) => t > _pausedAt ? t + by : t;
+
+        void EndRound(int winner, long now)
         {
-            int d = Players[0].Health - Players[1].Health;
-            return d > 0 ? 0 : d < 0 ? 1 : -1;
+            LeaveLive(now);
+            Phase = MatchPhase.Countdown; // no longer live, so Finish does not count this time twice
+            RoundWinners.Add(winner);
+            if (winner >= 0) Players[winner].RoundsWon++;
+            if (winner >= 0 && Players[winner].RoundsWon >= _r.RoundsToWin) { Finish(winner, EndReason.Rounds, now); return; }
+            if (Round >= _r.MaxRounds) { Finish(MatchLeader(), EndReason.Rounds, now); return; }
+            Round++;
+            foreach (var p in Players) ResetForRound(p);
+            _remainingMs = _r.RoundMs;
+            Phase = MatchPhase.Countdown;
+            _phaseEndsAt = now + _r.CountdownMs;
         }
 
-        long _finishedRemaining;
+        int HealthLeader() => Compare(Players[0].Health, Players[1].Health);
+
+        /// <summary>Rounds won, then the current round's health, then total damage.</summary>
+        int MatchLeader()
+        {
+            int r = Compare(Players[0].RoundsWon, Players[1].RoundsWon);
+            if (r >= 0) return r;
+            if (Phase == MatchPhase.Live || Phase == MatchPhase.Paused) { r = HealthLeader(); if (r >= 0) return r; }
+            return Compare(Players[0].DamageDealt, Players[1].DamageDealt);
+        }
+
+        static int Compare(int a, int b) => a > b ? 0 : a < b ? 1 : -1;
+
         void Finish(int winner, EndReason reason, long now)
         {
-            _finishedRemaining = Phase == MatchPhase.Live ? Math.Max(0, _phaseEndsAt - now) : _remainingMs;
+            if (Phase == MatchPhase.Live) LeaveLive(now);
             Phase = MatchPhase.Finished;
             Winner = winner;
             Reason = reason;
             _phaseEndsAt = 0;
         }
-
-        /// <summary>Time actually played, excluding pauses.</summary>
-        public int PlayedMs => Phase == MatchPhase.Finished ? (int)(_r.MatchMs - _finishedRemaining) : 0;
     }
 }

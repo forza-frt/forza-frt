@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ARBattle.Core/ARBattle.Core.csproj" />
+  <Project Path="ARBattle.Server/ARBattle.Server.csproj" />
+  <Project Path="ARBattle.Tests/ARBattle.Tests.csproj" />
+</Solution>

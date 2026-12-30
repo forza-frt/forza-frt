@@ -11,7 +11,7 @@ namespace ARBattle.Core.Protocol
         static readonly Dictionary<string, Type> Client = Map(
             typeof(Hello), typeof(Ping), typeof(FindMatch), typeof(CancelFind), typeof(RespondInvite),
             typeof(CreateRoom), typeof(JoinRoom), typeof(SetRoomReady), typeof(LeaveRoom), typeof(Calibration),
-            typeof(Observe), typeof(Fire), typeof(Reload), typeof(SafetyPause), typeof(LeaveMatch),
+            typeof(Observe), typeof(Fire), typeof(Reload), typeof(SetLoadout), typeof(UseShield), typeof(UseOverdrive), typeof(SafetyPause), typeof(LeaveMatch),
             typeof(UpdateProfile), typeof(GetHistory));
 
         static readonly Dictionary<string, Type> Server = Map(

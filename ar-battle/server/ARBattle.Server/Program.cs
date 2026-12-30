@@ -35,7 +35,8 @@ options.SearchTimeoutMs = cfg.GetValue("Matchmaking:SearchTimeoutMs", options.Se
 options.InviteTimeoutMs = cfg.GetValue("Matchmaking:InviteTimeoutMs", options.InviteTimeoutMs);
 if (dev)
 {
-    options.Rules.MatchMs = cfg.GetValue("Rules:MatchMs", options.Rules.MatchMs);
+    options.Rules.RoundMs = cfg.GetValue("Rules:RoundMs", options.Rules.RoundMs);
+    options.Rules.CountdownMs = cfg.GetValue("Rules:CountdownMs", options.Rules.CountdownMs);
     options.Rules.DisconnectGraceMs = cfg.GetValue("Rules:DisconnectGraceMs", options.Rules.DisconnectGraceMs);
 }
 

@@ -140,6 +140,7 @@ public sealed class FirestoreProfileStore(FirestoreDb db) : IProfileStore
             {
                 ["opponent"] = r.Entry.Opponent, ["result"] = r.Entry.Result, ["reason"] = r.Entry.Reason.ToString(),
                 ["hits"] = r.Entry.Hits, ["shots"] = r.Entry.Shots, ["hitsTaken"] = r.Entry.HitsTaken,
+                ["roundsWon"] = r.Entry.RoundsWon, ["roundsLost"] = r.Entry.RoundsLost,
                 ["ratingDelta"] = r.Entry.RatingDelta, ["durationMs"] = r.Entry.DurationMs, ["endedAt"] = r.Entry.EndedAtUnixMs,
             });
         }
@@ -152,7 +153,7 @@ public sealed class FirestoreProfileStore(FirestoreDb db) : IProfileStore
         {
             MatchId = d.Id, Opponent = d.GetValue<string>("opponent"), Result = d.GetValue<string>("result"),
             Reason = Enum.Parse<EndReason>(d.GetValue<string>("reason")), Hits = d.GetValue<int>("hits"), Shots = d.GetValue<int>("shots"),
-            HitsTaken = d.GetValue<int>("hitsTaken"), RatingDelta = d.GetValue<int>("ratingDelta"),
+            HitsTaken = d.GetValue<int>("hitsTaken"), RoundsWon = d.GetValue<int>("roundsWon"), RoundsLost = d.GetValue<int>("roundsLost"), RatingDelta = d.GetValue<int>("ratingDelta"),
             DurationMs = d.GetValue<int>("durationMs"), EndedAtUnixMs = d.GetValue<long>("endedAt"),
         }).ToList();
     }

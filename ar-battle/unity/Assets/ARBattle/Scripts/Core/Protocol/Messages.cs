@@ -25,6 +25,9 @@ namespace ARBattle.Core.Protocol
     public sealed class Observe : Message { public TargetEvidence Target; }
     public sealed class Fire : Message { public int Seq; public TargetEvidence Target; }
     public sealed class Reload : Message { }
+    public sealed class SetLoadout : Message { public string Weapon; }
+    public sealed class UseShield : Message { }
+    public sealed class UseOverdrive : Message { }
     public sealed class SafetyPause : Message { public bool Paused; public string Reason; }
     public sealed class LeaveMatch : Message { }
     public sealed class UpdateProfile : Message { public string Nickname; public int Avatar; public int MarkerId; }
@@ -65,8 +68,9 @@ namespace ARBattle.Core.Protocol
     public sealed class FighterState
     {
         public PlayerCard Card;
-        public int MarkerId, Health, Ammo, Hits, Shots;
-        public int ReloadLeftMs;
+        public string Weapon;
+        public int MarkerId, Health, Ammo, Magazine, Hits, Shots, Crits, Blocks, DamageDealt, RoundsWon, Charge;
+        public int ReloadLeftMs, ShieldLeftMs, ShieldReadyInMs, OverdriveLeftMs;
         public bool Calibrated, Connected, SafetyPaused;
     }
 
@@ -75,6 +79,9 @@ namespace ARBattle.Core.Protocol
         public string MatchId;
         public int You;
         public MatchPhase Phase;
+        public int Round, MaxRounds;
+        /// <summary>Winner of each finished round: 0, 1, or -1 for a draw.</summary>
+        public List<int> RoundWinners;
         public int PhaseLeftMs;
         public int RemainingMs;
         public FighterState[] Fighters;
@@ -88,6 +95,7 @@ namespace ARBattle.Core.Protocol
         public int You;
         public int Winner;
         public EndReason Reason;
+        public List<int> RoundWinners;
         public bool Rated;
         public int DurationMs;
         public int RatingDelta;
@@ -103,7 +111,7 @@ namespace ARBattle.Core.Protocol
         public string Opponent;
         public string Result; // win | loss | draw
         public EndReason Reason;
-        public int Hits, Shots, HitsTaken, RatingDelta, DurationMs;
+        public int Hits, Shots, HitsTaken, RoundsWon, RoundsLost, RatingDelta, DurationMs;
         public long EndedAtUnixMs;
     }
     public sealed class History : Message { public List<HistoryEntry> Entries; }
