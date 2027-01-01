@@ -1,0 +1,30 @@
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "./schema";
+
+// В dev-режиме модуль перезагружается: держим один пул на процесс.
+const g = globalThis as unknown as { __pg?: ReturnType<typeof postgres> };
+
+function client() {
+  if (!g.__pg) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("Не задана переменная окружения DATABASE_URL");
+    g.__pg = postgres(url, { max: Number(process.env.DATABASE_POOL ?? 10), onnotice: () => {} });
+  }
+  return g.__pg;
+}
+
+const make = () => drizzle(client(), { schema });
+type Db = ReturnType<typeof make>;
+let instance: Db | undefined;
+
+/** Подключение создаётся при первом запросе, поэтому сборка проходит без базы. */
+export const db = new Proxy({} as Db, {
+  get(_, prop) {
+    instance ??= make();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export * from "./schema";
