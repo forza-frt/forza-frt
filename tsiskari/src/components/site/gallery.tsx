@@ -39,33 +39,25 @@ export function Gallery({ photos }: { photos: Photo[] }) {
         {[null, ...cats].map((c) => (
           <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`relative min-h-11 shrink-0 text-lg whitespace-nowrap ${cat === c ? "text-wine" : "text-muted hover:text-charcoal"}`}>
             {c ? GALLERY_LABEL[c] : "Все"}
-            {cat === c && <motion.span layoutId="gcat" className="absolute inset-x-0 bottom-1 h-0.5 bg-gold" transition={{ duration: 0.45, ease: SOFT }} />}
+            {cat === c && <span className="absolute inset-x-0 bottom-1 h-0.5 bg-gold" />}
           </button>
         ))}
       </div>
       <div className="flex gap-3 lg:gap-6">
         {columns(shown, n).map((col, ci) => (
           <div key={ci} className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-6">
-            <AnimatePresence mode="popLayout">
-              {col.map(({ p, i }) => (
-                <motion.button
-                  key={p.id}
-                  type="button"
-                  data-reveal
-                  onClick={() => setAt(i)}
-                  aria-label={`Увеличить: ${p.title || GALLERY_LABEL[p.category]}`}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "0px 0px -4% 0px" }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7, ease: SOFT, delay: ci * 0.07 }}
-                  className="group relative block w-full cursor-zoom-in overflow-hidden bg-cream"
-                  style={{ aspectRatio: `${p.width}/${p.height}` }}
-                >
-                  <Image src={p.image} alt={p.title} fill sizes="(min-width:640px) 31vw, 46vw" className="object-cover transition-transform duration-[1200ms] ease-soft group-hover:scale-105" />
-                </motion.button>
-              ))}
-            </AnimatePresence>
+            {col.map(({ p, i }) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setAt(i)}
+                aria-label={`Увеличить: ${p.title || GALLERY_LABEL[p.category]}`}
+                className="relative block w-full cursor-zoom-in bg-cream"
+                style={{ aspectRatio: `${p.width}/${p.height}` }}
+              >
+                <Image src={p.image} alt={p.title} fill sizes="(min-width:640px) 31vw, 46vw" className="object-cover" />
+              </button>
+            ))}
           </div>
         ))}
       </div>
@@ -109,7 +101,7 @@ function Lightbox({ photos, at, onMove }: { photos: Photo[]; at: number | null; 
                 initial="in"
                 animate="on"
                 exit="out"
-                transition={{ duration: 0.45, ease: SOFT }}
+                transition={{ duration: 0.25, ease: SOFT }}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.35}

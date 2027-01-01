@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Parallax, Reveal } from "@/components/motion";
 import { PageHead } from "@/components/site/page-head";
 import { rub } from "@/lib/format";
 import { hoursSummary } from "@/lib/time";
@@ -24,7 +23,7 @@ export default async function DeliveryPage() {
     ["Время", `примерно ${s.prepMinutes} минут`],
   ];
   const block = (title: string, text: string, rows: [string, string][], on: boolean) => (
-    <Reveal>
+    <section>
       <h2 className="t-2 text-burgundy">{title}</h2>
       {on ? (
         <>
@@ -39,7 +38,7 @@ export default async function DeliveryPage() {
           </dl>
         </>
       ) : <p className="mt-3">Сейчас не работает.</p>}
-    </Reveal>
+    </section>
   );
   return (
     <>
@@ -47,15 +46,15 @@ export default async function DeliveryPage() {
         <p>Принимаем заказы на сайте в часы работы. {hoursSummary(s.hours).map((h) => `${h.days} ${h.time}`).join(", ")}. {s.demoMode && <span className="demo">DEMO</span>}</p>
         <Link href="/menu" className="btn btn-wine mt-7">Выбрать блюда</Link>
       </PageHead>
-      <div className="shell grid gap-14 py-14 lg:grid-cols-12 lg:gap-16 lg:py-24">
-        <div className="grid content-start gap-16 lg:col-span-7">
+      <div className="shell grid gap-10 py-10 lg:grid-cols-12 lg:gap-16 lg:py-14">
+        <div className="grid content-start gap-10 lg:col-span-7">
           {block("Доставка", "Упакуем горячее отдельно от холодного и привезём к двери. Оплата курьеру.", delivery, s.deliveryEnabled)}
           {block("Самовывоз", "Вы забираете заказ сами: выберите время, приходите и назовите номер заказа.", pickup, s.pickupEnabled)}
           <p className="text-muted">Пока статус заказа «Новый», его можно отменить на странице заказа. Позже — по телефону.</p>
         </div>
-        <Parallax className="arch aspect-[3/4] lg:col-span-5" amount={6}>
+        <div className="relative aspect-[4/3] lg:col-span-5 lg:h-fit">
           <Image src="/photos/delivery.jpg" alt="Хачапури с сыром" fill sizes="(min-width:1024px) 38vw, 92vw" className="object-cover" />
-        </Parallax>
+        </div>
       </div>
     </>
   );

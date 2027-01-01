@@ -1,14 +1,12 @@
 "use client";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand";
 import { IconBag, IconBook, IconCalendar, IconClose, IconMenu, IconPin } from "@/components/icons";
-import { SOFT } from "@/components/motion";
 import { Sheet } from "@/components/sheet";
-import { cart, cartCount, cartSum, useCart } from "@/lib/cart";
-import { plural, rub } from "@/lib/format";
+import { cart, cartCount, useCart } from "@/lib/cart";
+import { plural } from "@/lib/format";
 
 const NAV = [
   ["/menu", "Меню"],
@@ -18,17 +16,8 @@ const NAV = [
   ["/contacts", "Контакты"],
 ] as const;
 
-function Count({ n }: { n: number }) {
-  return (
-    <AnimatePresence mode="popLayout">
-      {n > 0 && (
-        <motion.span key={n} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: "spring", stiffness: 480, damping: 22 }} className="tnum absolute -top-1.5 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-charcoal">
-          {n}
-        </motion.span>
-      )}
-    </AnimatePresence>
-  );
-}
+const Count = ({ n }: { n: number }) =>
+  n > 0 && <span className="tnum absolute -top-1.5 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-charcoal">{n}</span>;
 const cartLabel = (n: number) => (n ? `Корзина, ${n} ${plural(n, "блюдо", "блюда", "блюд")}` : "Корзина пуста");
 
 export function Header({ phone, phoneHref, demo }: { phone: string; phoneHref: string; demo: boolean }) {
@@ -37,33 +26,26 @@ export function Header({ phone, phoneHref, demo }: { phone: string; phoneHref: s
   const n = cartCount(lines);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setSolid(y > 40);
-    setHidden(y > 500 && y > prev);
-  });
+  useEffect(() => {
+    const f = () => setSolid(scrollY > 40);
+    f();
+    addEventListener("scroll", f, { passive: true });
+    return () => removeEventListener("scroll", f);
+  }, []);
   useEffect(() => setMenu(false), [path]);
   const over = path === "/" && !solid;
 
   return (
     <>
-      <motion.header
-        animate={{ y: hidden ? "-100%" : 0 }}
-        transition={{ duration: 0.45, ease: SOFT }}
-        onFocusCapture={() => setHidden(false)}
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${over ? "text-cream" : "border-b border-line bg-warm text-burgundy"}`}
-      >
+      <header className={`fixed inset-x-0 top-0 z-40 transition-colors ${over ? "text-cream" : "border-b border-line bg-warm text-burgundy"}`}>
         <div className="shell flex h-18 items-center justify-between gap-6 lg:h-20">
           <Link href="/" aria-label="ЦИСКАРИ, на главную">
             <Logo />
           </Link>
           <nav aria-label="Основная навигация" className="hidden items-center gap-8 lg:flex">
             {NAV.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="group relative py-2 text-base">
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="border-b border-transparent py-1 hover:border-gold aria-[current=page]:border-gold">
                 {label}
-                <span className={`absolute inset-x-0 bottom-1 h-px origin-left bg-gold transition-transform duration-500 ease-soft group-hover:scale-x-100 ${path === href ? "" : "scale-x-0"}`} />
               </Link>
             ))}
           </nav>
@@ -73,7 +55,7 @@ export function Header({ phone, phoneHref, demo }: { phone: string; phoneHref: s
                 {phone}
               </a>
             )}
-            <button type="button" data-cart-target onClick={cart.open} aria-label={cartLabel(n)} className="relative hidden p-1 lg:block">
+            <button type="button" onClick={cart.open} aria-label={cartLabel(n)} className="relative hidden p-1 lg:block">
               <IconBag className="size-6.5" />
               <Count n={n} />
             </button>
@@ -82,27 +64,7 @@ export function Header({ phone, phoneHref, demo }: { phone: string; phoneHref: s
             </button>
           </div>
         </div>
-      </motion.header>
-
-      {/* Шапка спрятана при прокрутке вниз, но корзина должна оставаться под рукой. */}
-      <AnimatePresence>
-        {hidden && n > 0 && path !== "/checkout" && (
-          <motion.button
-            type="button"
-            data-cart-target
-            onClick={cart.open}
-            aria-label={cartLabel(n)}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 30 }}
-            transition={{ duration: 0.35, ease: SOFT }}
-            className="tnum fixed right-8 bottom-8 z-40 hidden h-14 items-center gap-3 bg-burgundy px-6 font-medium text-cream hover:bg-wine lg:flex"
-          >
-            <IconBag />
-            {rub(cartSum(lines))}
-          </motion.button>
-        )}
-      </AnimatePresence>
+      </header>
 
       <Sheet open={menu} onClose={() => setMenu(false)} label="Меню сайта" kind="full" className="bg-burgundy text-cream">
         <div className="shell flex h-full flex-col overflow-y-auto pb-8">
@@ -112,16 +74,14 @@ export function Header({ phone, phoneHref, demo }: { phone: string; phoneHref: s
               <IconClose className="size-7" />
             </button>
           </div>
-          <motion.nav aria-label="Мобильная навигация" className="my-auto grid gap-1 py-8" initial="off" animate="on" transition={{ staggerChildren: 0.06, delayChildren: 0.12 }}>
+          <nav aria-label="Мобильная навигация" className="grid gap-1 py-6">
             {[["/", "Главная"], ...NAV].map(([href, label]) => (
-              <motion.div key={href} variants={{ off: { opacity: 0, x: -28 }, on: { opacity: 1, x: 0 } }} transition={{ duration: 0.6, ease: SOFT }}>
-                <Link href={href} onClick={() => setMenu(false)} aria-current={path === href ? "page" : undefined} className="font-display block py-2 text-[2.5rem] leading-none aria-[current=page]:text-gold">
+              <Link key={href} href={href} onClick={() => setMenu(false)} aria-current={path === href ? "page" : undefined} className="font-display block py-2.5 text-3xl leading-none aria-[current=page]:text-gold">
                   {label}
-                </Link>
-              </motion.div>
+              </Link>
             ))}
-          </motion.nav>
-          <div className="shrink-0 border-t border-cream/20 pt-5">
+          </nav>
+          <div className="mt-auto shrink-0 border-t border-cream/20 pt-5">
             {phoneHref ? <a href={phoneHref} className="tnum text-xl">{phone}</a> : <p className="text-cream/80">Телефон уточняется {demo && <span className="demo">DEMO</span>}</p>}
           </div>
         </div>
@@ -152,7 +112,7 @@ export function MobileBar() {
         Контакты
       </Link>
       <button type="button" onClick={cart.open} aria-label={cartLabel(n)} className={item}>
-        <span data-cart-target className="relative">
+        <span className="relative">
           <IconBag />
           <Count n={n} />
         </span>

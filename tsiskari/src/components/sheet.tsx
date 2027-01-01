@@ -5,7 +5,7 @@ import { SOFT } from "./motion";
 
 const FROM: Record<Kind, TargetAndTransition> = {
   right: { x: "100%" },
-  center: { opacity: 0, y: 40, scale: 0.97 },
+  center: { opacity: 0, y: 16 },
   full: { opacity: 0 },
 };
 type Kind = "right" | "center" | "full";
@@ -60,11 +60,11 @@ function Panel({ onClose, label, kind = "center", className = "", children }: Pr
       initial={{ backgroundColor: "rgba(36,18,22,0)" }}
       animate={{ backgroundColor: "rgba(36,18,22,.62)" }}
       exit={{ backgroundColor: "rgba(36,18,22,0)" }}
-      transition={{ duration: 0.35 }}
+      transition={{ duration: 0.2 }}
       style={{ pointerEvents: present ? "auto" : "none" }}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <motion.div className={`${SHAPE[kind]} ${className}`} initial={FROM[kind]} animate={{ x: 0, y: 0, opacity: 1, scale: 1 }} exit={FROM[kind]} transition={{ duration: 0.5, ease: SOFT }}>
+      <motion.div className={`${SHAPE[kind]} ${className}`} initial={FROM[kind]} animate={{ x: 0, y: 0, opacity: 1 }} exit={FROM[kind]} transition={{ duration: 0.25, ease: SOFT }}>
         {children}
       </motion.div>
     </motion.dialog>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Borjgali, Mark } from "@/components/brand";
+import { Logo } from "@/components/brand";
 import type { SiteSettings } from "@/lib/domain";
 import { prettyPhone } from "@/lib/format";
 import { hoursSummary } from "@/lib/time";
@@ -17,12 +17,10 @@ export const socials = (s: SiteSettings) =>
 export function Footer({ s }: { s: SiteSettings }) {
   const links = socials(s);
   return (
-    <footer className="relative overflow-hidden bg-burgundy-deep pb-24 text-cream lg:pb-0">
-      <Borjgali className="spin-slow absolute -right-40 -bottom-40 size-[34rem] text-gold opacity-15" />
-      <div className="shell relative grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr] lg:py-24">
+    <footer className="bg-burgundy-deep pb-24 text-cream lg:pb-0">
+      <div className="shell grid gap-9 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Mark className="h-14 w-auto text-gold" />
-          <p className="font-display mt-6 text-5xl">ЦИСКАРИ</p>
+          <Logo className="text-gold" />
           <p className="mt-3 max-w-xs text-cream/80">Грузинская кухня в Химках. Зал, доставка и самовывоз.</p>
         </div>
         <nav aria-label="Навигация в подвале">
@@ -52,7 +50,7 @@ export function Footer({ s }: { s: SiteSettings }) {
           )}
         </address>
       </div>
-      <div className="shell relative flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-cream/15 py-6 text-sm text-cream/75">
+      <div className="shell flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-cream/15 py-5 text-sm text-cream/75">
         <p>© {new Date().getFullYear()} ЦИСКАРИ{s.legalName && `, ${s.legalName}`}{s.legalInn && `, ИНН ${s.legalInn}`}</p>
         <Link href="/privacy" className="link">Политика обработки персональных данных</Link>
         <Link href="/photo-credits" className="link">Авторы фотографий</Link>

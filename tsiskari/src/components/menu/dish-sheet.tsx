@@ -14,7 +14,7 @@ export function useDishSheet() {
   const sheet = (
     <Sheet open={!!dish} onClose={close} label={dish?.name ?? ""} className="bg-warm">
       {dish && (
-        <div data-dish className="grid md:grid-cols-2">
+        <div className="grid md:grid-cols-2">
           <DishImage src={dish.image} alt={dish.name} sizes="(min-width:768px) 460px, 100vw" className="aspect-[4/3] md:aspect-auto md:min-h-[30rem]" />
           <div className="flex flex-col p-6 md:p-9">
             <h2 className="pr-10 text-4xl text-burgundy md:text-5xl">{dish.name}</h2>

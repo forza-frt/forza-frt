@@ -9,13 +9,12 @@ export const Demo = () => <span className="demo align-middle">DEMO</span>;
 /** На телефоне — строка с фото слева, с планшета — вертикальная карточка. */
 export function DishCard({ dish, onOpen }: { dish: CatalogDish; onOpen: (d: CatalogDish) => void }) {
   return (
-    <article data-dish className="group relative grid h-full grid-cols-[7.5rem_1fr] gap-x-4 sm:grid-cols-1 sm:grid-rows-[auto_1fr]">
+    <article className="relative grid h-full grid-cols-[7.5rem_1fr] gap-x-4 sm:grid-cols-1 sm:grid-rows-[auto_1fr]">
       <DishImage
         src={dish.image}
         alt={dish.name}
         sizes="(min-width:1280px) 300px, (min-width:1024px) 31vw, (min-width:640px) 46vw, 120px"
         className="h-full min-h-36 sm:aspect-[5/4] sm:h-auto"
-        imgClassName="transition-transform duration-1000 ease-soft group-hover:scale-[1.06]"
       />
       <div className="flex flex-col sm:pt-4">
         <h3 className="t-3 text-burgundy">
