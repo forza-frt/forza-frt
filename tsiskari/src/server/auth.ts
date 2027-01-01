@@ -4,6 +4,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { SITE_URL } from "@/lib/site";
 import { admins, db, sessions } from "./db";
 import { hashPassword, verifyPassword } from "./password";
 
@@ -14,7 +15,7 @@ const cookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax" as const,
   // На https cookie не уйдёт по открытому каналу; локально по http вход тоже работает.
-  secure: (process.env.SITE_URL ?? "").startsWith("https://"),
+  secure: SITE_URL.startsWith("https://"),
   path: "/",
 });
 

@@ -12,8 +12,7 @@ COPY . .
 RUN npm run build
 
 FROM base AS run
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UPLOAD_DIR=/data/uploads
-RUN mkdir -p /data/uploads && chown -R node:node /data
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

@@ -89,7 +89,8 @@ export default async function SettingsPage() {
             {row("Ждут отправки", !wait.n, "0", String(wait.n))}
           </ul>
           {err?.e && <p className="mb-4 text-bad">Последняя ошибка: {err.e}</p>}
-          {ready ? <ActionButton action={telegramTestAction}>Отправить проверку</ActionButton> : <p className="text-muted">Токен хранится только на сервере, в файле .env, поэтому здесь его не показываем и не меняем. Как подключить бота, написано в файле docs/SETUP.md. Заказы и брони сохраняются и без Telegram.</p>}
+          {tg.token && <ActionButton action={telegramTestAction}>{tg.chatId ? "Отправить проверку" : "Узнать ID чата"}</ActionButton>}
+          {!ready && <p className="mt-4 text-muted">Токен и ID чата хранятся только в переменных сервера, поэтому здесь не меняются. Как подключить бота, написано в файле docs/SETUP.md. Заказы и брони сохраняются и без Telegram.</p>}
         </Panel>
         <Panel title="Реквизиты для политики данных">
           <ActionForm action={saveSettingsAction.bind(null, "legal")} className={two}>

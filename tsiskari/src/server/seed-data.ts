@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import sharp from "sharp";
 import type { GalleryCategory } from "../lib/domain";
 import { categories, dishes, gallery, type db as Db } from "./db";
 
@@ -75,34 +72,29 @@ const MENU: [slug: string, name: string, rows: Row[]][] = [
   ]],
 ];
 
-const PHOTOS: [file: string, category: GalleryCategory, title: string][] = [
-  ["int1", "interior", "Тёмный зал с длинной барной стойкой"],
-  ["hero", "dishes", "Пхали, бадриджани и аджика"],
-  ["supra", "events", "Длинный стол накрыт для праздника"],
-  ["int5", "interior", "Столики среди зелени"],
-  ["why", "dishes", "Сациви с гранатом"],
-  ["cellar", "atmosphere", "Ужин под кирпичными сводами"],
-  ["khinkali", "dishes", "Хинкали"],
-  ["guests2", "events", "Ужин с друзьями"],
-  ["int4", "interior", "Вечер в зале"],
-  ["adjaruli3", "dishes", "Хачапури по-аджарски"],
-  ["lagidze", "atmosphere", "Домашние напитки"],
-  ["int6", "interior", "Зал при дневном свете"],
-  ["lula", "dishes", "Люля-кебаб на лаваше"],
-  ["chef", "atmosphere", "На кухне"],
-  ["guests1", "events", "Большая компания за столом"],
-  ["churchkhela", "dishes", "Чурчхела"],
-  ["grillboard", "dishes", "Ассорти с мангала"],
-  ["int3", "atmosphere", "Тёплый свет ламп"],
+const PHOTOS: [file: string, width: number, height: number, category: GalleryCategory, title: string][] = [
+  ["int1", 1600, 1066, "interior", "Тёмный зал с длинной барной стойкой"],
+  ["hero", 1920, 1440, "dishes", "Пхали, бадриджани и аджика"],
+  ["supra", 1280, 1927, "events", "Длинный стол накрыт для праздника"],
+  ["int5", 1600, 2134, "interior", "Столики среди зелени"],
+  ["why", 1280, 1920, "dishes", "Сациви с гранатом"],
+  ["cellar", 1280, 851, "atmosphere", "Ужин под кирпичными сводами"],
+  ["khinkali", 1280, 853, "dishes", "Хинкали"],
+  ["guests2", 1600, 1066, "events", "Ужин с друзьями"],
+  ["int4", 1600, 2400, "interior", "Вечер в зале"],
+  ["adjaruli3", 1280, 961, "dishes", "Хачапури по-аджарски"],
+  ["lagidze", 1280, 851, "atmosphere", "Домашние напитки"],
+  ["int6", 1600, 1068, "interior", "Зал при дневном свете"],
+  ["lula", 1280, 853, "dishes", "Люля-кебаб на лаваше"],
+  ["chef", 1600, 2400, "atmosphere", "На кухне"],
+  ["guests1", 1600, 1066, "events", "Большая компания за столом"],
+  ["churchkhela", 1280, 853, "dishes", "Чурчхела"],
+  ["grillboard", 1600, 2400, "dishes", "Ассорти с мангала"],
+  ["int3", 1600, 2416, "atmosphere", "Тёплый свет ламп"],
 ];
 
-export async function seedDemo(db: typeof Db) {
-  const photos = await Promise.all(
-    PHOTOS.map(async ([file, category, title], sort) => {
-      const m = await sharp(await readFile(path.join(process.cwd(), "public/photos", `${file}.jpg`))).metadata();
-      return { image: `/photos/${file}.jpg`, width: m.width, height: m.height, title, category, isStock: true, sort };
-    }),
-  );
+export async function seedDemo(db: Pick<typeof Db, "transaction">) {
+  const photos = PHOTOS.map(([file, width, height, category, title], sort) => ({ image: `/photos/${file}.jpg`, width, height, title, category, isStock: true, sort }));
   await db.transaction(async (tx) => {
     for (const [i, [slug, name, rows]] of MENU.entries()) {
       const [c] = await tx.insert(categories).values({ slug, name, sort: i }).returning();

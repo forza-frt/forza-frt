@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
+import sharp from "sharp";
 
 const sql = postgres(process.env.TEST_DATABASE_URL!, { max: 2 });
 const TG = "http://localhost:3199";
@@ -235,6 +236,20 @@ test("панель: заказ, статусы, цена, категория, б
   await expect(page.getByRole("link", { name: "+7 (495) 123-45-67" }).first()).toBeVisible();
 });
 
+test("галерея: большие снимки с телефона уменьшаются и сохраняются", async ({ page }) => {
+  const noise = crypto.getRandomValues(new Uint8Array(60_000));
+  const raw = Buffer.alloc(4000 * 3000 * 3, Buffer.from(noise));
+  const big = await sharp(raw, { raw: { width: 4000, height: 3000, channels: 3 } }).jpeg({ quality: 90 }).toBuffer();
+  expect(big.length).toBeGreaterThan(5 * 1024 * 1024);
+  await login(page);
+  await page.goto("/admin/gallery");
+  await page.locator("input[type=file]").setInputFiles(["a.jpg", "b.jpg"].map((name) => ({ name, mimeType: "image/jpeg", buffer: big })));
+  await page.getByRole("button", { name: "Загрузить" }).click();
+  await expect(page.getByText("Добавлено фото: 2")).toBeVisible({ timeout: 25_000 });
+  const rows = await sql`select width, height from gallery where not is_stock`;
+  expect(rows.map((r) => [r.width, r.height])).toEqual([[2200, 1650], [2200, 1650]]);
+});
+
 test("кнопки Telegram: права, смена статуса, устаревшая кнопка", async ({ request }) => {
   const [{ id, number }] = await sql`insert into orders (request_id, type, name, phone, subtotal, total) values (gen_random_uuid(), 'pickup', 'Кнопка', '+79990000000', 100, 100) returning id, number`;
   const press = (data: string, secret = "hook-secret", chat = -100500) =>
@@ -278,6 +293,8 @@ test("безопасность: доступ, чужой источник, бо�
   let last = 0;
   for (let i = 0; i < 14; i++) last = (await request.post("/api/orders", { data: body, headers })).status();
   expect(last).toBe(429);
+  expect((await request.get("/api/cron")).status()).toBe(401);
+  expect((await request.get("/api/cron", { headers: { authorization: "Bearer cron-secret" } })).status()).toBe(200);
   expect((await request.get("/media/..%2f..%2f.env")).status()).toBe(404);
 });
 

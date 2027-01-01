@@ -1,4 +1,6 @@
-# Установка и настройка
+# Установка и настройка на своём сервере
+
+Публикация на Vercel описана в [VERCEL.md](VERCEL.md).
 
 ## 1. Сервер и домен
 
@@ -37,7 +39,7 @@ location / {
 
 1. Напишите [@BotFather](https://t.me/BotFather), команда `/newbot`. Токен впишите в `TELEGRAM_BOT_TOKEN`.
 2. Создайте группу для сотрудников, добавьте бота и напишите в ней `/start`.
-3. Узнайте ID чата:
+3. Узнайте ID чата: в панели, «Настройки», блок Telegram, кнопка «Узнать ID чата». Или командой:
    ```bash
    docker compose up -d
    docker compose exec app node scripts/telegram-setup.mjs
@@ -52,11 +54,10 @@ location / {
 
 ## 3. Резервные копии
 
-Копируйте базу и загруженные фото, храните копии на другом сервере.
+Загруженные фото лежат в базе, поэтому достаточно копировать её. Храните копии на другом сервере.
 
 ```bash
 docker compose exec -T db pg_dump -U tsiskari -Fc tsiskari > db-$(date +%F).dump
-docker compose cp app:/data/uploads ./uploads-$(date +%F)
 ```
 
 Восстановление базы (заменит текущие данные):

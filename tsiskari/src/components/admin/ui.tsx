@@ -2,14 +2,15 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { ActionState } from "@/server/admin-actions";
+import { eachPhoto, withPhoto } from "./upload";
 
 const Message = ({ s }: { s: ActionState }) => (
   <span role="status" key={s.at} className={`text-[.9375rem] ${s.error ? "text-bad" : "text-ok"}`}>{s.error ?? s.ok}</span>
 );
 
-/** Форма с серверным действием: показывает ход сохранения и результат, не сбрасывает введённое при ошибке. */
-export function ActionForm({ action, children, submit = "Сохранить", reset, className = "grid gap-5", extra }: { action: (s: ActionState, f: FormData) => Promise<ActionState>; children: ReactNode; submit?: string; reset?: boolean; className?: string; extra?: ReactNode }) {
-  const [state, run, busy] = useActionState(action, {});
+/** Форма с серверным действием: показывает ход сохранения и результат, не сбрасывает введённое при ошибке. photo и photos — поля с файлами. */
+export function ActionForm({ action, children, submit = "Сохранить", reset, className = "grid gap-5", extra, photo, photos }: { photo?: string; photos?: string; action: (s: ActionState, f: FormData) => Promise<ActionState>; children: ReactNode; submit?: string; reset?: boolean; className?: string; extra?: ReactNode }) {
+  const [state, run, busy] = useActionState(photo ? withPhoto(photo, action) : photos ? eachPhoto(photos, action) : action, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (reset && state.ok) ref.current?.reset();

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { BOOKING_STATUSES, GALLERY_CATEGORIES, ORDER_STATUSES, type Address, type SiteSettings } from "../../lib/domain";
 
 export const orderType = pgEnum("order_type", ["delivery", "pickup"]);
@@ -152,6 +152,15 @@ export const gallery = pgTable("gallery", {
   /** Временное стоковое фото, не снятое в кафе. */
   isStock: boolean("is_stock").notNull().default(false),
   sort: integer().notNull().default(0),
+});
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/** Загруженные фото лежат в базе: сайту не нужен свой диск, а резервная копия одна. */
+export const files = pgTable("files", {
+  name: text().primaryKey(),
+  data: bytea().notNull(),
+  createdAt: createdAt(),
 });
 
 export const settings = pgTable("settings", {

@@ -9,13 +9,14 @@ import { normalizePhone } from "@/lib/format";
 import { isDay } from "@/lib/time";
 import { changePassword, login, logout, requireAdmin } from "./auth";
 import { moveBooking } from "./bookings";
+import { SITE_URL } from "@/lib/site";
 import { categories, db, dishes, gallery, promoCodes } from "./db";
 import { UserError } from "./errors";
 import { clientIp } from "./http";
 import { moveOrder } from "./orders";
 import { rateLimit } from "./rate-limit";
 import { getSettings, saveSettings } from "./settings";
-import { callTelegram, telegramConfig, telegramReady } from "./telegram/api";
+import { callTelegram, telegramConfig } from "./telegram/api";
 import { removeImage, saveImage } from "./uploads";
 
 export type ActionState = { ok?: string; error?: string; at?: number };
@@ -305,12 +306,23 @@ export async function saveSettingsAction(section: "contacts" | "hours" | "delive
 }
 export async function telegramTestAction() {
   return guarded(async () => {
-    if (!telegramReady()) throw new UserError("Бот не подключён: задайте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID на сервере");
+    const { token, chatId, secret } = telegramConfig();
+    if (!token) throw new UserError("Бот не подключён: задайте TELEGRAM_BOT_TOKEN на сервере");
     try {
-      await callTelegram("sendMessage", { chat_id: telegramConfig().chatId, text: "ЦИСКАРИ: проверка связи. Уведомления работают." });
+      if (!chatId) {
+        await callTelegram("deleteWebhook", {});
+        type Chat = { id: number; title?: string; first_name?: string };
+        const updates = await callTelegram<{ message?: { chat: Chat }; my_chat_member?: { chat: Chat } }[]>("getUpdates", {});
+        const chats = new Map(updates.flatMap((u) => (u.message ?? u.my_chat_member ? [(u.message ?? u.my_chat_member)!.chat] : [])).map((c) => [c.id, c.title ?? c.first_name ?? ""]));
+        if (!chats.size) throw new UserError("Чатов нет. Напишите боту /start или добавьте его в группу и нажмите ещё раз");
+        return [...chats].map(([id, name]) => `TELEGRAM_CHAT_ID для «${name}»: ${id}`).join("; ");
+      }
+      await callTelegram("sendMessage", { chat_id: chatId, text: "ЦИСКАРИ: проверка связи. Уведомления работают." });
+      if (!secret || !SITE_URL.startsWith("https://")) return "Сообщение отправлено, проверьте чат";
+      await callTelegram("setWebhook", { url: `${SITE_URL}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["callback_query"] });
+      return "Сообщение отправлено, кнопки под заказами включены";
     } catch (e) {
-      throw new UserError(e instanceof Error ? e.message : "Не отправилось");
+      throw e instanceof UserError ? e : new UserError(e instanceof Error ? e.message : "Не отправилось");
     }
-    return "Сообщение отправлено, проверьте чат";
   });
 }

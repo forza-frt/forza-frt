@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { and, asc, eq, isNull, lt, lte, sql } from "drizzle-orm";
 import { db, outbox, rateLimits, sessions, type Tx } from "../db";
 import { callTelegram, telegramConfig, telegramReady } from "./api";
@@ -29,6 +30,11 @@ export function flushSoon() {
         flushSoon();
       }
     });
+  try {
+    after(running); // Vercel не заморозит копию сайта, пока сообщение не уйдёт
+  } catch {
+    /* вызов не из запроса, а из фонового таймера */
+  }
 }
 
 async function flush() {
@@ -66,18 +72,20 @@ async function flush() {
   }
 }
 
-/** Раз в 30 секунд досылает застрявшее, раз в час убирает просроченные сессии и счётчики. */
+/** Убирает просроченные сессии, счётчики и старые уведомления. */
+export const cleanUp = () =>
+  Promise.all([
+    db.delete(sessions).where(lt(sessions.expiresAt, sql`now()`)),
+    db.delete(rateLimits).where(lt(rateLimits.resetAt, sql`now()`)),
+    db.delete(outbox).where(lt(outbox.createdAt, sql`now() - interval '60 days'`)),
+  ]);
+
+/** Раз в 30 секунд досылает застрявшее, раз в час чистит базу. */
 export function startWorker() {
   const g = globalThis as { __worker?: boolean };
   if (g.__worker) return;
   g.__worker = true;
   setInterval(flushSoon, 30_000).unref();
-  const clean = () =>
-    Promise.all([
-      db.delete(sessions).where(lt(sessions.expiresAt, sql`now()`)),
-      db.delete(rateLimits).where(lt(rateLimits.resetAt, sql`now()`)),
-      db.delete(outbox).where(lt(outbox.createdAt, sql`now() - interval '60 days'`)),
-    ]).catch((e) => console.error("Очистка:", e));
-  setInterval(clean, 3600_000).unref();
+  setInterval(() => cleanUp().catch((e) => console.error("Очистка:", e)), 3600_000).unref();
   flushSoon();
 }

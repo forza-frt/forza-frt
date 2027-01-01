@@ -2,8 +2,8 @@ node_modules
 .next
 .git
 .env
-uploads
 test-results
 playwright-report
 tests
 docs
+.vercel

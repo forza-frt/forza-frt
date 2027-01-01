@@ -7,9 +7,14 @@ const g = globalThis as unknown as { __pg?: ReturnType<typeof postgres> };
 
 function client() {
   if (!g.__pg) {
-    const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("Не задана переменная окружения DATABASE_URL");
-    g.__pg = postgres(url, { max: Number(process.env.DATABASE_POOL ?? 10), onnotice: () => {} });
+    const raw = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    if (!raw) throw new Error("Не задана переменная окружения DATABASE_URL");
+    // Облачные базы дописывают в адрес параметры для других драйверов, сервер их не принимает. Нужен только sslmode.
+    const url = new URL(raw);
+    for (const k of [...url.searchParams.keys()]) if (k !== "sslmode") url.searchParams.delete(k);
+    // На Vercel много короткоживущих копий сайта, а перед базой стоит пул без именованных запросов.
+    const cloud = process.env.VERCEL ? { max: 3, idle_timeout: 20, prepare: false } : { max: 10 };
+    g.__pg = postgres(url.href, { ...cloud, onnotice: () => {} });
   }
   return g.__pg;
 }

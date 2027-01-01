@@ -24,8 +24,8 @@ export default async function GalleryAdmin() {
         </div>
       )}
       <Panel title="Добавить фото">
-        <ActionForm action={addPhotosAction} submit="Загрузить" reset className="grid gap-4 md:grid-cols-3">
-          <Label text="Файлы" hint="До 10 МБ каждое, за один раз до 25 МБ"><input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="field file:mr-4 file:border-0 file:bg-cream file:px-3 file:py-1" /></Label>
+        <ActionForm photos="photos" action={addPhotosAction} submit="Загрузить" reset className="grid gap-4 md:grid-cols-3">
+          <Label text="Файлы" hint="Можно выбрать сразу несколько"><input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="field file:mr-4 file:border-0 file:bg-cream file:px-3 file:py-1" /></Label>
           <Label text="Категория"><select name="category" className="field">{options}</select></Label>
           <Label text="Подпись" hint="Помогает поиску и незрячим гостям"><input name="title" className="field" maxLength={120} /></Label>
         </ActionForm>

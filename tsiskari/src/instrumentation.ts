@@ -3,5 +3,6 @@ export async function register() {
   const { bootstrap } = await import("./server/bootstrap");
   const { startWorker } = await import("./server/telegram/outbox");
   await bootstrap();
-  startWorker();
+  // На Vercel постоянного процесса нет: там очередь двигают запросы к сайту и /api/cron.
+  if (!process.env.VERCEL) startWorker();
 }

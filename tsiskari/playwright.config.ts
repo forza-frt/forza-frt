@@ -14,7 +14,7 @@ export default defineConfig({
     {
       command: "node tests/e2e/reset-db.mjs && node scripts/start.mjs",
       url: "http://localhost:3100/api/health",
-      env: { PORT: "3100", SITE_URL: "http://localhost:3100", DATABASE_URL: db, ADMIN_LOGIN: "owner", ADMIN_PASSWORD: "test-password-1", TELEGRAM_BOT_TOKEN: "1:test", TELEGRAM_CHAT_ID: "-100500", TELEGRAM_WEBHOOK_SECRET: "hook-secret", TELEGRAM_API_BASE: "http://localhost:3199", UPLOAD_DIR: "./test-results/uploads" },
+      env: { PORT: "3100", SITE_URL: "http://localhost:3100", DATABASE_URL: db, ADMIN_LOGIN: "owner", ADMIN_PASSWORD: "test-password-1", TELEGRAM_BOT_TOKEN: "1:test", TELEGRAM_CHAT_ID: "-100500", TELEGRAM_WEBHOOK_SECRET: "hook-secret", TELEGRAM_API_BASE: "http://localhost:3199", CRON_SECRET: "cron-secret" },
     },
   ],
 });

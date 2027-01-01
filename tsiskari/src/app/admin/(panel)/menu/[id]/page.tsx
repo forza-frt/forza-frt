@@ -25,7 +25,7 @@ export default async function DishPage({ params, searchParams }: { params: Promi
       <Head title={d?.name ?? "Новое блюдо"} />
       {!cats.length ? <p>Сначала добавьте категорию на странице меню.</p> : (
         <Panel>
-          <ActionForm action={saveDishAction.bind(null, d?.id ?? null)} className="grid gap-5 lg:grid-cols-2" submit={isNew ? "Добавить блюдо" : "Сохранить"} extra={d && <ActionButton variant="text" confirm="Удалить блюдо навсегда?" action={deleteDishAction.bind(null, d.id)}>Удалить</ActionButton>}>
+          <ActionForm photo="photo" action={saveDishAction.bind(null, d?.id ?? null)} className="grid gap-5 lg:grid-cols-2" submit={isNew ? "Добавить блюдо" : "Сохранить"} extra={d && <ActionButton variant="text" confirm="Удалить блюдо навсегда?" action={deleteDishAction.bind(null, d.id)}>Удалить</ActionButton>}>
             <div className="grid content-start gap-5">
               <Label text="Название"><input name="name" className="field" defaultValue={d?.name} maxLength={120} /></Label>
               <div className="grid gap-5 sm:grid-cols-2">
